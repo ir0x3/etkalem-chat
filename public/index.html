@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar" data-theme="warm">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b16" />
+  <title>اتكلم | شات عشوائي مجهول</title>
+  <meta name="description" content="محادثة عشوائية بين شخصين، من غير اسم ولا تسجيل. اتكلم مع حد جديد في ثانية." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23784ae7'/%3E%3Cpath d='M25 35h50v30H45L30 78V65h-5z' fill='%23faf9ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="theme-init.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 10a2 2 0 0 1-2 2H6.8a2 2 0 0 0-1.4.6l-2.2 2.2A.7.7 0 0 1 2 14.3V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          <path d="M20 9a2 2 0 0 1 2 2v10.3a.7.7 0 0 1-1.2.5l-2.2-2.2a2 2 0 0 0-1.4-.6H10a2 2 0 0 1-2-2v-1"/>
+        </svg>
+        <span>اتكلم</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="online-pill" id="onlinePill" title="عدد الناس المتصلة دلوقتي">
+          <span class="pulse"></span>
+          <b id="onlineCount">٠</b>
+          <span class="online-word">متصل</span>
+        </div>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="حوّل للوضع الليلي" title="حوّل للوضع الليلي">
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span id="themeLabel">ليلي</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- البداية -->
+    <section class="screen" id="screen-home">
+      <div class="hero">
+        <div class="art" aria-hidden="true">
+          <span class="bubble b1">أهلاً!</span>
+          <span class="bubble b2">إزيك؟ عامل إيه</span>
+        </div>
+        <h1>اتكلم مع شخص جديد</h1>
+        <p class="lead">محادثة عشوائية بين شخصين. من غير اسم، من غير تسجيل، ومن غير ما حد يعرف مين إنت.</p>
+        <button class="btn primary big" id="btn-start">ابدأ محادثة</button>
+        <button class="linkish" id="btn-how">إزاي بيشتغل؟</button>
+      </div>
+      <ul class="features">
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg></span>
+          <div><b>مجهول تماماً</b><small>مفيش أسماء ولا حسابات ولا صور</small></div>
+        </li>
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg></span>
+          <div><b>تخطي في أي وقت</b><small>مش عاجبك؟ دوس تخطي ونجيبلك حد تاني</small></div>
+        </li>
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><b>إبلاغ فوري</b><small>الإبلاغ بينهي المحادثة على طول</small></div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- البحث -->
+    <section class="screen center" id="screen-search" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 id="searchTitle">بندور على حد يسلّف معاك…</h2>
+      <p class="muted" id="searchText">ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.</p>
+      <button class="btn ghost" id="btn-cancel">إلغاء</button>
+    </section>
+
+    <!-- المحادثة -->
+    <section class="screen chat" id="screen-chat" hidden>
+      <div class="chat-head">
+        <div class="peer">
+          <span class="avatar">؟</span>
+          <div>
+            <strong id="peerName">شخص مجهول</strong>
+            <small id="peerStatus"><i class="live"></i> متصل دلوقتي</small>
+          </div>
+        </div>
+        <button class="icon-btn" id="btn-report-top" aria-label="إبلاغ">⚑</button>
+      </div>
+
+      <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="typing" id="typing" hidden><span></span><span></span><span></span> بيكتب…</div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <input id="input" placeholder="اكتب رسالتك…" maxlength="400" aria-label="رسالتك" />
+        <button class="send" type="submit" id="btn-send" aria-label="إرسال">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/></svg>
+        </button>
+      </form>
+
+      <div class="actions">
+        <button class="btn ghost" id="btn-next">تخطي</button>
+        <button class="btn danger-ghost" id="btn-report">إبلاغ</button>
+        <button class="btn ghost" id="btn-leave">خروج</button>
+      </div>
+    </section>
+
+    <!-- النهاية -->
+    <section class="screen center" id="screen-ended" hidden>
+      <div class="done-icon" id="endedIcon">✓</div>
+      <h2 id="endedTitle">المحادثة خلصت</h2>
+      <p class="muted" id="endedText">نتمنى تكون اتكلمت مع حد كويس.</p>
+      <button class="btn primary" id="btn-again">ابدأ محادثة جديدة</button>
+    </section>
+
+    <footer class="foot">اتكلم — شات عشوائي. خليك محترم، والباقي هيمشي كويس.</footer>
+  </div>
+
+  <!-- إزاي بيشتغل -->
+  <div class="modal-backdrop" id="modal-how" hidden>
+    <div class="modal">
+      <button class="modal-x" data-close="modal-how" aria-label="إغلاق">✕</button>
+      <h3>إزاي بيشتغل؟</h3>
+      <ol class="steps">
+        <li>دوس «ابدأ محادثة» وهندورلك على حد متاح دلوقتي.</li>
+        <li>أول ما حد ييجي، المحادثة تفتح على طول وتبدأوا تتكلموا.</li>
+        <li>لو حد خرج أو ضغط تخطي، اللي بعده في الطابور بياخد مكانه.</li>
+        <li>الكلام المسيء بيتنقح تلقائي، واللينكات والأرقام مش بتتبعت.</li>
+        <li>أي وقت: «تخطي» لشخص جديد، «إبلاغ» لإنهاء المحادثة وتسجيلها للمراجعة.</li>
+      </ol>
+      <p class="hint">مفيش حسابات ولا تخزين للمحادثات. الإبلاغات بس هي اللي بتتسجل.</p>
+      <button class="btn primary" data-close="modal-how">تمام</button>
+    </div>
+  </div>
+
+  <!-- الإبلاغ -->
+  <div class="modal-backdrop" id="modal-report" hidden>
+    <div class="modal">
+      <button class="modal-x" data-close="modal-report" aria-label="إغلاق">✕</button>
+      <h3>إبلاغ عن الشخص ده</h3>
+      <p class="hint">الإبلاغ بينهي المحادثة فوراً، وبنسجّل آخر الرسايل للمراجعة.</p>
+      <div class="reasons">
+        <label><input type="radio" name="reason" value="رسائل مسيئة أو سباب" checked /> رسائل مسيئة أو سباب</label>
+        <label><input type="radio" name="reason" value="محتوى جنسي" /> محتوى جنسي</label>
+        <label><input type="radio" name="reason" value="إعلانات أو سبام" /> إعلانات أو سبام</label>
+        <label><input type="radio" name="reason" value="تحرش أو تهديد" /> تحرش أو تهديد</label>
+        <label><input type="radio" name="reason" value="سبب تاني" /> سبب تاني</label>
+      </div>
+      <input id="report-note" placeholder="تفاصيل إضافية (اختياري)" maxlength="120" />
+      <div class="modal-actions">
+        <button class="btn ghost" data-close="modal-report">إلغاء</button>
+        <button class="btn danger" id="btn-report-confirm">إبلاغ وإنهاء المحادثة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <div class="conn-banner" id="connBanner" hidden>الاتصال قطع… بجرب أرجع تاني</div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+(() => {
+  'use strict';
+
+  // الثيم: الافتراضي دافئ فاتح، وزرار الهيدر بيبدّل بينه وبين الليلي
+  // ?theme=warm | neon | sand لسه شغال للمعاينة من غير ما يحفظ حاجة
+  const themeParam = new URLSearchParams(location.search).get('theme');
+  if (themeParam && /^[a-z]{2,12}$/.test(themeParam)) document.documentElement.dataset.theme = themeParam;
+
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    screens: {
+      home: $('screen-home'),
+      search: $('screen-search'),
+      chat: $('screen-chat'),
+      ended: $('screen-ended'),
+    },
+    online: $('onlineCount'),
+    start: $('btn-start'),
+    how: $('btn-how'),
+    cancel: $('btn-cancel'),
+    again: $('btn-again'),
+    log: $('log'),
+    input: $('input'),
+    composer: $('composer'),
+    typing: $('typing'),
+    next: $('btn-next'),
+    leave: $('btn-leave'),
+    report: $('btn-report'),
+    reportTop: $('btn-report-top'),
+    reportModal: $('modal-report'),
+    reportNote: $('report-note'),
+    reportConfirm: $('btn-report-confirm'),
+    howModal: $('modal-how'),
+    themeBtn: $('themeBtn'),
+    themeLabel: $('themeLabel'),
+    toast: $('toast'),
+    banner: $('connBanner'),
+    searchTitle: $('searchTitle'),
+    searchText: $('searchText'),
+    endedIcon: $('endedIcon'),
+    endedTitle: $('endedTitle'),
+    endedText: $('endedText'),
+  };
+
+  const T = {
+    searching: 'بندور على حد يسلّف معاك…',
+    searchingAgain: 'بندورلك على حد تاني…',
+    searchingAgainText: 'الشخص اللي كان معاك مشي. ثواني ونجيبلك حد جديد.',
+  };
+
+  let ws = null;
+  let state = 'home'; // home | search | chat | ended
+  let onlineCount = 0;
+  let retry = 0;
+  let retryTimer = null;
+  let toastTimer = null;
+  let typingTimer = null;
+  let lastTypingSent = 0;
+  let wasChatting = false;
+
+  // ---------------------------------------------------------------- اتصال
+  function wsUrl() {
+    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    return proto + location.host + '/ws';
+  }
+
+  function connect() {
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+    ws = new WebSocket(wsUrl());
+
+    ws.addEventListener('open', () => {
+      retry = 0;
+      els.banner.hidden = true;
+      if (state === 'search') send({ t: 'join' });
+      if (wasChatting) {
+        wasChatting = false;
+        endScreen('الاتصال اتقطع', 'المحادثة اتقفلت لأن الاتصال بالسيرفر قطع. اضغط ابدأ محادثة جديدة.', true);
+      }
+    });
+
+    ws.addEventListener('message', (ev) => {
+      let msg;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch {
+        return;
+      }
+      handle(msg);
+    });
+
+    ws.addEventListener('close', () => {
+      if (state === 'chat' || state === 'search') {
+        wasChatting = state === 'chat';
+        els.banner.hidden = false;
+        scheduleReconnect();
+      }
+    });
+
+    ws.addEventListener('error', () => {});
+  }
+
+  function scheduleReconnect() {
+    if (retryTimer) return;
+    const wait = Math.min(1000 * Math.pow(1.6, retry), 12000);
+    retry++;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      connect();
+    }, wait);
+  }
+
+  function send(obj) {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    ws.send(JSON.stringify(obj));
+    return true;
+  }
+
+  // ---------------------------------------------------------------- شاشات
+  function setScreen(name) {
+    state = name;
+    for (const [key, el] of Object.entries(els.screens)) el.hidden = key !== name;
+    if (name === 'chat') setTimeout(() => els.input.focus(), 60);
+  }
+
+  function endScreen(title, text, bad) {
+    els.endedTitle.textContent = title;
+    els.endedText.textContent = text;
+    els.endedIcon.textContent = bad ? '!' : '✓';
+    els.endedIcon.classList.toggle('bad', !!bad);
+    setScreen('ended');
+  }
+
+  function setOnline(n) {
+    onlineCount = n || 0;
+    els.online.textContent = onlineCount.toLocaleString('ar-EG');
+  }
+
+  function showToast(text) {
+    els.toast.textContent = text;
+    els.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (els.toast.hidden = true), 3200);
+  }
+
+  // ---------------------------------------------------------------- المحادثة
+  function clock(ts) {
+    const d = ts ? new Date(ts) : new Date();
+    return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function addMessage({ text, mine, ts, filtered }) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + (mine ? 'mine' : 'theirs');
+    const body = document.createElement('span');
+    body.textContent = text;
+    el.appendChild(body);
+    if (filtered) {
+      const flag = document.createElement('span');
+      flag.className = 'flag';
+      flag.textContent = 'اتنقحت كلمات ممنوعة';
+      el.appendChild(flag);
+    }
+    const time = document.createElement('time');
+    time.textContent = clock(ts);
+    el.appendChild(time);
+    els.log.appendChild(el);
+    scrollDown();
+  }
+
+  function addSys(text) {
+    const el = document.createElement('div');
+    el.className = 'sys';
+    el.textContent = text;
+    els.log.appendChild(el);
+    scrollDown();
+  }
+
+  function scrollDown() {
+    els.log.scrollTop = els.log.scrollHeight;
+  }
+
+  function showTyping() {
+    els.typing.hidden = false;
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => (els.typing.hidden = true), 2600);
+  }
+
+  function hideTyping() {
+    els.typing.hidden = true;
+    clearTimeout(typingTimer);
+  }
+
+  // ---------------------------------------------------------------- رسايل السيرفر
+  function handle(m) {
+    switch (m.t) {
+      case 'hello':
+        setOnline(m.online);
+        break;
+      case 'online':
+        setOnline(m.n);
+        break;
+      case 'queued':
+        els.searchTitle.textContent = m.again ? T.searchingAgain : T.searching;
+        els.searchText.textContent = m.again ? T.searchingAgainText : 'ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.';
+        setScreen('search');
+        break;
+      case 'matched':
+        els.log.innerHTML = '';
+        hideTyping();
+        setScreen('chat');
+        break;
+      case 'sys':
+        addSys(m.text);
+        break;
+      case 'msg':
+        hideTyping();
+        addMessage(m);
+        break;
+      case 'typing':
+        if (state === 'chat') showTyping();
+        break;
+      case 'partner_left':
+        addSys(m.text);
+        break;
+      case 'reported':
+        closeModal(els.reportModal);
+        endScreen('تم الإبلاغ', 'شكراً، الإبلاغ اتسجل والمحادثة اتقفلت. البلاغات بتتراجع وبنسد أي حد بيكرر.', false);
+        break;
+      case 'ended':
+        endScreen('المحادثة اتقفلت', m.text || 'المحادثة انتهت.', true);
+        break;
+      case 'idle':
+        setScreen('home');
+        break;
+      case 'muted':
+        showToast(m.text);
+        break;
+      case 'error':
+        showToast(m.text || 'حصل خطأ، جرّب تاني.');
+        break;
+      default:
+        break;
+    }
+  }
+
+  // ---------------------------------------------------------------- أزرار
+  function join() {
+    if (!send({ t: 'join' })) {
+      connect();
+      showToast('بجرب أتصل… جرّب تاني كمان لحظة.');
+      return;
+    }
+    els.searchTitle.textContent = T.searching;
+    els.searchText.textContent = 'ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.';
+    setScreen('search');
+  }
+
+  function sendMessage() {
+    const text = els.input.value.trim();
+    if (!text) return;
+    if (!send({ t: 'msg', text })) {
+      showToast('مش متصل بالسيرفر دلوقتي.');
+      return;
+    }
+    els.input.value = '';
+    els.input.focus();
+  }
+
+  function openModal(el) {
+    el.hidden = false;
+  }
+
+  function closeModal(el) {
+    el.hidden = true;
+  }
+
+  els.start.addEventListener('click', join);
+  els.again.addEventListener('click', join);
+
+  els.cancel.addEventListener('click', () => {
+    send({ t: 'leave' });
+    setScreen('home');
+  });
+
+  els.composer.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendMessage();
+  });
+
+  els.next.addEventListener('click', () => {
+    if (!send({ t: 'next' })) return;
+    els.searchTitle.textContent = T.searching;
+    els.searchText.textContent = 'ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.';
+    setScreen('search');
+  });
+
+  els.leave.addEventListener('click', () => {
+    send({ t: 'leave' });
+    setScreen('home');
+  });
+
+  const openReport = () => {
+    if (state !== 'chat') return;
+    els.reportNote.value = '';
+    openModal(els.reportModal);
+  };
+  els.report.addEventListener('click', openReport);
+  els.reportTop.addEventListener('click', openReport);
+
+  els.reportConfirm.addEventListener('click', () => {
+    const picked = document.querySelector('input[name="reason"]:checked');
+    const reason = picked ? picked.value : 'سبب تاني';
+    const note = els.reportNote.value.trim();
+    send({ t: 'report', reason: note ? reason + ' — ' + note : reason });
+  });
+
+  els.how.addEventListener('click', () => openModal(els.howModal));
+
+  // ---------------------------------------------------------------- الثيم
+  function currentTheme() {
+    return document.documentElement.dataset.theme === 'neon' ? 'neon' : 'warm';
+  }
+
+  function applyTheme(name, save) {
+    document.documentElement.dataset.theme = name;
+    const dark = name === 'neon';
+    els.themeLabel.textContent = dark ? 'فاتح' : 'ليلي';
+    const label = dark ? 'رجّع الوضع الفاتح' : 'حوّل للوضع الليلي';
+    els.themeBtn.setAttribute('aria-label', label);
+    els.themeBtn.title = label;
+    if (save) {
+      try {
+        localStorage.setItem('etkalem-theme', name);
+      } catch {}
+    }
+  }
+
+  els.themeBtn.addEventListener('click', () => {
+    applyTheme(currentTheme() === 'warm' ? 'neon' : 'warm', true);
+  });
+
+  applyTheme(currentTheme(), false);
+
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModal($(btn.dataset.close)));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal(backdrop);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach(closeModal);
+  });
+
+  els.input.addEventListener('input', () => {
+    if (state !== 'chat') return;
+    const now = Date.now();
+    if (!els.input.value.trim() || now - lastTypingSent < 1200) return;
+    lastTypingSent = now;
+    send({ t: 'typing' });
+  });
+
+  // إبقاء آخر رسالة في النظر لما الكيبورد يفتح
+  els.input.addEventListener('focus', () => setTimeout(scrollDown, 250));
+
+  connect();
+})();

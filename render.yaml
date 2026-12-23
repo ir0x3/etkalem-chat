@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: etkalem-chat
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: IP_SALT
+        generateValue: true
