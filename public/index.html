@@ -43,7 +43,20 @@
         </div>
         <h1>اتكلم مع شخص جديد</h1>
         <p class="lead">محادثة عشوائية بين شخصين. من غير اسم، من غير تسجيل، ومن غير ما حد يعرف مين إنت.</p>
-        <button class="btn primary big" id="btn-start">ابدأ محادثة</button>
+        <button class="btn primary big" id="btn-start">ابدأ محادثة عشوائية</button>
+        <button class="btn ghost big" id="btn-private">اعمل غرفة خاصة وابعت اللينك</button>
+
+        <div class="private-box" id="privateBox" hidden>
+          <b>الغرفة جاهزة</b>
+          <p class="muted">ابعت اللينك ده لصاحبك، وأول ما يفتحه هيتوصل بيك على طول من غير طابور.</p>
+          <input id="privateLink" readonly dir="ltr" inputmode="url" aria-label="لينك الغرفة" />
+          <div class="private-actions">
+            <button class="btn primary" id="btn-share">شارك اللينك</button>
+            <button class="btn ghost" id="btn-copy">انسخ</button>
+          </div>
+          <small class="muted" id="privateHint">اللينك بيقفل لوحده لو الغرفة فضلت فاضية فترة.</small>
+        </div>
+
         <button class="linkish" id="btn-how">إزاي بيشتغل؟</button>
       </div>
       <ul class="features">
@@ -122,6 +135,7 @@
         <li>لو حد خرج أو ضغط تخطي، اللي بعده في الطابور بياخد مكانه.</li>
         <li>الكلام المسيء بيتنقح تلقائي، واللينكات والأرقام مش بتتبعت.</li>
         <li>أي وقت: «تخطي» لشخص جديد، «إبلاغ» لإنهاء المحادثة وتسجيلها للمراجعة.</li>
+        <li>عايز تكلم صاحبك؟ «اعمل غرفة خاصة» وابعت اللينك — شخصين بس، ومن غير طابور.</li>
       </ol>
       <p class="hint">مفيش حسابات ولا تخزين للمحادثات. الإبلاغات بس هي اللي بتتسجل.</p>
       <button class="btn primary" data-close="modal-how">تمام</button>

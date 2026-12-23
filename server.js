@@ -29,6 +29,8 @@ const LIMITS = {
   sameIpPairDelayMs: 5000,
   lastPartnerCooldownMs: 45000,
   blockMs: 10 * 60 * 1000,
+  privateRoomTtlMs: Number(process.env.PRIVATE_ROOM_TTL_MIN || 60) * 60 * 1000,
+  maxPrivateRooms: 500,
 };
 
 // ---------------------------------------------------------------------------
@@ -37,6 +39,7 @@ const LIMITS = {
 const clients = new Set();
 let queue = []; // الناس اللي بتدور على حد
 const rooms = new Map(); // roomId -> room
+const privateRooms = new Map(); // code -> room (الغرف اللي بتتفتح بلينك)
 let roomSeq = 0;
 let msgSeq = 0;
 const perIp = new Map(); // ip -> { open, recent: [ts] }
@@ -285,9 +288,116 @@ function openRoom(a, b) {
   console.log(`[pair] ${room.id} ${a.id} <-> ${b.id} (online ${clients.size})`);
 }
 
+function newPrivateCode() {
+  let code;
+  do {
+    code = crypto.randomBytes(3).toString('hex');
+  } while (privateRooms.has(code));
+  return code;
+}
+
+// غرفة خاصة: لينك واحد، شخصين بالكتير، من غير طابور
+function createPrivateRoom(c) {
+  if (c.state === 'chat' && c.room) return send(c, { t: 'error', text: 'إنت في محادثة بالفعل.' });
+  if (privateRooms.size >= LIMITS.maxPrivateRooms) {
+    return send(c, { t: 'error', text: 'الغرف كتير دلوقتي، جرّب تاني بعد شوية.' });
+  }
+  if (c.state === 'queued') queue = queue.filter((x) => x !== c);
+  const code = newPrivateCode();
+  const room = {
+    id: 'p' + ++roomSeq,
+    private: true,
+    code,
+    a: c,
+    b: null,
+    startedAt: Date.now(),
+    log: [],
+    emptySince: 0,
+  };
+  room.aHash = hashIp(c.ip);
+  rooms.set(room.id, room);
+  privateRooms.set(code, room);
+  db.saveRoom(room);
+  c.room = room;
+  c.state = 'chat';
+  c.queuedAt = 0;
+  send(c, { t: 'private-created', code, link: '/?r=' + code });
+  console.log(`[private] ${room.id} code=${code}`);
+}
+
+function joinPrivateRoom(c, rawCode) {
+  const code = String(rawCode || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 16);
+  const room = privateRooms.get(code);
+  if (!room) return send(c, { t: 'private-gone' });
+  if (room.a === c || room.b === c) {
+    c.room = room;
+    c.state = 'chat';
+    return send(c, { t: 'private-joined', code: room.code, room: room.id });
+  }
+  if (room.a && room.b) return send(c, { t: 'private-full' });
+  if (c.state === 'queued') queue = queue.filter((x) => x !== c);
+  if (!room.a) room.a = c;
+  else room.b = c;
+  if (!room.aHash) room.aHash = hashIp(c.ip);
+  else if (!room.bHash) room.bHash = hashIp(c.ip);
+  room.emptySince = 0;
+  c.room = room;
+  c.state = 'chat';
+  c.queuedAt = 0;
+  for (const p of [room.a, room.b]) {
+    if (!p) continue;
+    p.room = room;
+    p.state = 'chat';
+    send(p, { t: 'private-joined', code: room.code, room: room.id });
+  }
+  for (const p of [room.a, room.b]) {
+    if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «إبلاغ».' });
+  }
+  console.log(`[private] join ${room.id} code=${code}`);
+}
+
+function leavePrivateRoom(c) {
+  const room = c.room;
+  if (!room || !room.private) return null;
+  const other = room.a === c ? room.b : room.a;
+  if (room.a === c) room.a = null;
+  else if (room.b === c) room.b = null;
+  c.room = null;
+  c.state = 'idle';
+  if (other && !other.conn.closed) {
+    send(other, { t: 'partner_left', text: 'الطرف التاني خرج من الغرفة.', requeued: false });
+    other.room = room;
+  }
+  if (!room.a && !room.b) {
+    room.emptySince = Date.now();
+    rooms.delete(room.id);
+    db.endRoom(room);
+  }
+  return { room, other };
+}
+
+function closePrivateRoom(room, text) {
+  for (const p of [room.a, room.b]) {
+    if (!p) continue;
+    if (!p.conn.closed) send(p, { t: 'ended', text: text || 'الغرفة اتقفلت.' });
+    p.room = null;
+    p.state = 'idle';
+  }
+  room.a = null;
+  room.b = null;
+  room.emptySince = Date.now();
+  rooms.delete(room.id);
+  privateRooms.delete(room.code);
+  db.endRoom(room);
+}
+
 function leaveRoom(c) {
   const room = c.room;
   if (!room) return null;
+  if (room.private) return leavePrivateRoom(c);
   const other = room.a === c ? room.b : room.a;
   rooms.delete(room.id);
   db.endRoom(room);
@@ -321,6 +431,7 @@ function join(c) {
 }
 
 function handleNext(c) {
+  if (c.room && c.room.private) return handleLeave(c);
   const res = leaveRoom(c);
   if (!res) return send(c, { t: 'error', text: 'إنت مش في محادثة.' });
   const { other } = res;
@@ -334,6 +445,18 @@ function handleNext(c) {
 function handleLeave(c) {
   if (c.state === 'queued') queue = queue.filter((x) => x !== c);
   const res = leaveRoom(c);
+  if (res && res.room && res.room.private) {
+    // في الغرفة الخاصة الخروج معناه إن الغرفة اتقفلت على الطرف التاني
+    if (res.other && !res.other.conn.closed) {
+      res.other.room = null;
+      res.other.state = 'idle';
+      send(res.other, { t: 'ended', text: 'الطرف التاني خرج، الغرفة اتقفلت. تقدر تعمل غرفة جديدة أو تبدأ شات عشوائي.' });
+    }
+    privateRooms.delete(res.room.code);
+    c.state = 'idle';
+    send(c, { t: 'idle' });
+    return;
+  }
   if (res && res.other) {
     send(res.other, { t: 'partner_left', text: 'الشخص التاني خرج من المحادثة.', requeued: true });
     requeue(res.other, { front: true });
@@ -348,6 +471,18 @@ function handleDisconnect(c) {
     return;
   }
   const res = leaveRoom(c);
+  if (res && res.room && res.room.private) {
+    if (res.other && !res.other.conn.closed) {
+      res.other.room = null;
+      res.other.state = 'idle';
+      send(res.other, {
+        t: 'ended',
+        text: 'الطرف التاني قفل الصفحة، الغرفة اتقفلت. تقدر تعمل غرفة جديدة أو تبدأ شات عشوائي.',
+      });
+    }
+    privateRooms.delete(res.room.code);
+    return;
+  }
   if (res && res.other && !res.other.conn.closed) {
     send(res.other, { t: 'partner_left', text: 'الشخص التاني قفل الصفحة.', requeued: true });
     requeue(res.other, { front: true });
@@ -401,7 +536,15 @@ function handleReport(c, reason) {
   markRoomReported(room.id);
   console.log(`[report] ${room.id} reason="${reasonText}"`);
 
+  const wasPrivate = Boolean(room.private);
   leaveRoom(c);
+  if (wasPrivate) {
+    privateRooms.delete(room.code);
+    rooms.delete(room.id);
+    if (room.a) { room.a.room = null; room.a.state = 'idle'; }
+    if (room.b) { room.b.room = null; room.b.state = 'idle'; }
+    db.endRoom(room);
+  }
 
   if (other && !other.conn.closed) {
     other.reports++;
@@ -423,6 +566,10 @@ function onPayload(c, payload) {
   const type = String(payload.t || '');
 
   if (type === 'join') return join(c);
+
+  if (type === 'private-create') return createPrivateRoom(c);
+
+  if (type === 'private-join') return joinPrivateRoom(c, payload.code);
 
   if (type === 'next') return handleNext(c);
 
@@ -721,6 +868,19 @@ attach(server, (conn, req) => {
 });
 
 setInterval(tryPair, 1500).unref?.();
+
+// الغرفة الخاصة اللي فاضية بقالها فترة بيتقفل لينكها
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of privateRooms) {
+    if (room.a || room.b) continue;
+    if (room.emptySince && now - room.emptySince > LIMITS.privateRoomTtlMs) {
+      privateRooms.delete(code);
+      rooms.delete(room.id);
+      console.log(`[private] expired ${room.id} code=${code}`);
+    }
+  }
+}, 60 * 1000).unref?.();
 
 // تنظيف الذاكرة من الـ IPs القديمة
 setInterval(() => {

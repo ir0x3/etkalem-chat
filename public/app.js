@@ -17,6 +17,12 @@
     },
     online: $('onlineCount'),
     start: $('btn-start'),
+    privateBtn: $('btn-private'),
+    privateBox: $('privateBox'),
+    privateLink: $('privateLink'),
+    share: $('btn-share'),
+    copy: $('btn-copy'),
+    privateHint: $('privateHint'),
     how: $('btn-how'),
     cancel: $('btn-cancel'),
     again: $('btn-again'),
@@ -47,6 +53,8 @@
     searching: 'بندور على حد يسلّف معاك…',
     searchingAgain: 'بندورلك على حد تاني…',
     searchingAgainText: 'الشخص اللي كان معاك مشي. ثواني ونجيبلك حد جديد.',
+    privateGone: 'اللينك ده مابقاش شغال — الغرفة اتقفلت أو قعدت فاضية كتير. اعمل غرفة جديدة وابعت اللينك تاني.',
+    privateFull: 'الغرفة دي فيها شخصين خلاص. اعمل غرفة جديدة وابعت اللينك لحد تاني.',
   };
 
   let ws = null;
@@ -58,6 +66,8 @@
   let typingTimer = null;
   let lastTypingSent = 0;
   let wasChatting = false;
+  let pendingPrivate = new URLSearchParams(location.search).get('r') || '';
+  let privateLinkUrl = '';
 
   // ---------------------------------------------------------------- اتصال
   function wsUrl() {
@@ -72,6 +82,11 @@
     ws.addEventListener('open', () => {
       retry = 0;
       els.banner.hidden = true;
+      if (pendingPrivate) {
+        send({ t: 'private-join', code: pendingPrivate });
+        pendingPrivate = '';
+        return;
+      }
       if (state === 'search') send({ t: 'join' });
       if (wasChatting) {
         wasChatting = false;
@@ -233,6 +248,30 @@
       case 'typing':
         if (state === 'chat') showTyping();
         break;
+      case 'private-created':
+        privateLinkUrl = location.origin + (m.link || '/?r=' + m.code);
+        els.privateLink.value = privateLinkUrl;
+        els.privateBox.hidden = false;
+        els.privateHint.textContent = 'اللينك بيقفل لوحده لو الغرفة فضلت فاضية فترة.';
+        setScreen('home');
+        els.privateLink.scrollIntoView({ block: 'nearest' });
+        break;
+      case 'private-joined':
+        els.log.innerHTML = '';
+        els.privateBox.hidden = true;
+        hideTyping();
+        setScreen('chat');
+        break;
+      case 'private-gone':
+        els.privateBox.hidden = true;
+        setScreen('home');
+        showToast(T.privateGone);
+        break;
+      case 'private-full':
+        els.privateBox.hidden = true;
+        setScreen('home');
+        showToast(T.privateFull);
+        break;
       case 'partner_left':
         // الطرف التاني مشي (تخطي/خروج/قفل الصفحة): السيرفر بيرجّعنا للطابور،
         // فالشاشة لازم تقول الحقيقة وتنقلنا لشاشة الانتظار بدل غرفة ميتة بتقول «متصل».
@@ -300,7 +339,50 @@
     el.hidden = true;
   }
 
-  els.start.addEventListener('click', join);
+  els.start.addEventListener('click', () => {
+    els.privateBox.hidden = true;
+    join();
+  });
+
+  els.privateBtn.addEventListener('click', () => {
+    if (!send({ t: 'private-create' })) {
+      connect();
+      showToast('بجرب أتصل… جرّب تاني كمان لحظة.');
+    }
+  });
+
+  els.copy.addEventListener('click', async () => {
+    const link = els.privateLink.value || privateLinkUrl;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('اللينك اتنسخ ✅');
+    } catch {
+      els.privateLink.select();
+      showToast('اضغط مطوّل على اللينك وانسخه.');
+    }
+  });
+
+  els.share.addEventListener('click', async () => {
+    const link = els.privateLink.value || privateLinkUrl;
+    const data = {
+      title: 'اتكلم — غرفة خاصة',
+      text: 'تعالى نتكلم في الغرفة الخاصة',
+      url: link,
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(data);
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('اللينك اتنسخ، ابعته على واتساب أو سيجنال.');
+    } catch {
+      els.privateLink.select();
+      showToast('اضغط مطوّل على اللينك وانسخه.');
+    }
+  });
   els.again.addEventListener('click', join);
 
   els.cancel.addEventListener('click', () => {
