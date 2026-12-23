@@ -785,3 +785,9 @@ html[data-theme="sand"] .online-pill b { color: #f6d489; }
 .private-actions { display: flex; gap: 8px; margin-top: 10px; }
 .private-actions .btn { flex: 1; }
 .private-box small { display: block; margin-top: 8px; font-size: 0.75rem; }
+
+/* ---------- سطر الخصوصية ---------- */
+.privacy-line { font-size: 0.8rem; line-height: 1.8; opacity: 0.85; margin: 6px 0 14px; }
+.linkish.inline { display: inline; padding: 0; font-size: inherit; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; font-family: inherit; }
+.privacy-list { text-align: start; line-height: 1.9; padding-inline-start: 18px; margin: 8px 0 14px; }
+.privacy-list li { margin-bottom: 8px; font-size: 0.9rem; }

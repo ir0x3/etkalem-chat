@@ -24,6 +24,8 @@
     copy: $('btn-copy'),
     privateHint: $('privateHint'),
     how: $('btn-how'),
+    privacy: $('btn-privacy'),
+    privacyModal: $('modal-privacy'),
     cancel: $('btn-cancel'),
     again: $('btn-again'),
     log: $('log'),
@@ -423,6 +425,7 @@
   });
 
   els.how.addEventListener('click', () => openModal(els.howModal));
+  els.privacy.addEventListener('click', () => openModal(els.privacyModal));
 
   // ---------------------------------------------------------------- الثيم
   function currentTheme() {

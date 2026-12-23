@@ -915,7 +915,12 @@ function applyDbState(state) {
 
 async function boot() {
   const ok = await db.init();
-  if (ok) applyDbState(await db.loadState());
+  if (ok) {
+    await db.sweep();
+    applyDbState(await db.loadState());
+    // تنضيف كل ساعة: الرسايل بتتشال بعد 24 ساعة، ونصوص البلاغات بعد 7 أيام
+    setInterval(() => db.sweep(), 60 * 60 * 1000).unref?.();
+  }
   server.listen(PORT, HOST, () => {
     console.log(`اتكلم شغال على http://localhost:${PORT}`);
   });

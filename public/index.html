@@ -42,7 +42,8 @@
           <span class="bubble b2">إزيك؟ عامل إيه</span>
         </div>
         <h1>اتكلم مع شخص جديد</h1>
-        <p class="lead">محادثة عشوائية بين شخصين. من غير اسم، من غير تسجيل، ومن غير ما حد يعرف مين إنت.</p>
+        <p class="lead">محادثة عشوائية بين شخصين. من غير اسم، ومن غير تسجيل، ومن غير حساب.</p>
+        <p class="privacy-line">الرسايل بتتمسح بعد ٢٤ ساعة، والبلاغات بنحتفظ بيها ٧ أيام، وعنوان الشبكة بيتخزن مشفّر. <button class="linkish inline" id="btn-privacy" type="button">التفاصيل</button></p>
         <button class="btn primary big" id="btn-start">ابدأ محادثة عشوائية</button>
         <button class="btn ghost big" id="btn-private">اعمل غرفة خاصة وابعت اللينك</button>
 
@@ -125,6 +126,22 @@
   </div>
 
   <!-- إزاي بيشتغل -->
+  <div class="modal-backdrop" id="modal-privacy" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+      <button class="modal-x" data-close="modal-privacy" aria-label="إغلاق">✕</button>
+      <h2 id="privacyTitle">إيه اللي بنحتفظ بيه؟</h2>
+      <ul class="privacy-list">
+        <li><b>مفيش أسماء ولا حسابات.</b> مفيش تسجيل ولا إيميل ولا رقم تليفون.</li>
+        <li><b>نص الرسايل:</b> بيتخزن لمدة ٢٤ ساعة بس (عشان لو حد أبلغ نقدر نشوف اللي اتقال)، وبعدها بيتمسح أوتوماتيك.</li>
+        <li><b>البلاغات:</b> بنحتفظ بالبلاغ نفسه لمدة ٧ أيام، ونص آخر الرسايل بيتمسح بعد ٧ أيام.</li>
+        <li><b>عنوان الشبكة (IP):</b> بيتخزن <b>مشفّر</b> (hash) ومش بنقدر نرجّعه، وبيتستخدم بس للحد من السبام والحظر. الحظر بيخلص لوحده.</li>
+        <li><b>أرقام عامة:</b> عدد الرسايل والزوار في اليوم — من غير أي محتوى.</li>
+      </ul>
+      <p class="muted">مفيش أي حاجة بتتبعت لطرف تالت، ومفيش إعلانات ولا تتبّع.</p>
+      <button class="btn primary" data-close="modal-privacy">تمام</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="modal-how" hidden>
     <div class="modal">
       <button class="modal-x" data-close="modal-how" aria-label="إغلاق">✕</button>
