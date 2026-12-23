@@ -149,16 +149,29 @@
     return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
   }
 
-  function addMessage({ text, mine, ts, filtered }) {
+  // سبب التنقيح: كلام ممنوع، ولا لينك/رقم، ولا الاتنين
+  function flagText(flags, filtered) {
+    if (flags) {
+      const words = Boolean(flags.profanity);
+      const contact = Boolean(flags.links || flags.phones);
+      if (words && contact) return 'اتنقحت كلمات ممنوعة، واللينكات والأرقام مش مسموحة هنا';
+      if (contact) return 'اللينكات والأرقام مش مسموحة هنا، عشان محدش ياخد رقم حد';
+      if (words) return 'اتنقحت كلمات ممنوعة';
+    }
+    return filtered ? 'اتنقحت كلمات ممنوعة' : '';
+  }
+
+  function addMessage({ text, mine, ts, filtered, flags }) {
     const el = document.createElement('div');
     el.className = 'msg ' + (mine ? 'mine' : 'theirs');
     const body = document.createElement('span');
     body.textContent = text;
     el.appendChild(body);
-    if (filtered) {
+    const note = flagText(flags, filtered);
+    if (note) {
       const flag = document.createElement('span');
       flag.className = 'flag';
-      flag.textContent = 'اتنقحت كلمات ممنوعة';
+      flag.textContent = note;
       el.appendChild(flag);
     }
     const time = document.createElement('time');
@@ -221,7 +234,19 @@
         if (state === 'chat') showTyping();
         break;
       case 'partner_left':
-        addSys(m.text);
+        // الطرف التاني مشي (تخطي/خروج/قفل الصفحة): السيرفر بيرجّعنا للطابور،
+        // فالشاشة لازم تقول الحقيقة وتنقلنا لشاشة الانتظار بدل غرفة ميتة بتقول «متصل».
+        hideTyping();
+        els.log.innerHTML = '';
+        if (m.requeued === false) {
+          setScreen('home');
+          showToast(m.text || 'المحادثة اتقفلت.');
+          break;
+        }
+        els.searchTitle.textContent = T.searchingAgain;
+        els.searchText.textContent = T.searchingAgainText;
+        setScreen('search');
+        showToast(m.text || T.searchingAgain);
         break;
       case 'reported':
         closeModal(els.reportModal);

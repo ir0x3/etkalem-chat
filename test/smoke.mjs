@@ -99,7 +99,7 @@ async function main() {
   // b لسه في محادثة مع a: b يعمل next
   b.send({ t: 'next' });
   const aLeft = await a.waitFor((m) => m.t === 'partner_left', 'A told partner left');
-  check(/تخطي/.test(aLeft.text), 'A notified: ' + aLeft.text);
+  check(/شخص جديد/.test(aLeft.text), 'A notified: ' + aLeft.text);
   const cMatched = await c.waitFor((m) => m.t === 'matched', 'C matched with A');
   check(!!cMatched, 'waiting C took the place');
   const bQueued = await b.waitFor((m) => m.t === 'queued' && m.again === true, 'B requeued');

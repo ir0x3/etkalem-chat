@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const { attach } = require('./lib/ws');
 const { clean } = require('./lib/filter');
 const { createAdmin } = require('./lib/admin');
+const db = require('./lib/db');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -83,6 +84,7 @@ function noteActivity(room, c, text) {
 
 function markRoomReported(roomId) {
   for (const item of activity) if (item.room === roomId) item.reported = true;
+  db.markRoomReported(roomId);
 }
 
 function saveHandled() {
@@ -257,7 +259,10 @@ function tryPair() {
 
 function openRoom(a, b) {
   const room = { id: 'r' + ++roomSeq, a, b, startedAt: Date.now(), log: [] };
+  room.aHash = hashIp(a.ip);
+  room.bHash = hashIp(b.ip);
   rooms.set(room.id, room);
+  db.saveRoom(room);
 
   for (const [me, other] of [
     [a, b],
@@ -285,6 +290,7 @@ function leaveRoom(c) {
   if (!room) return null;
   const other = room.a === c ? room.b : room.a;
   rooms.delete(room.id);
+  db.endRoom(room);
   room.a.room = null;
   room.b.room = null;
   room.a.state = 'idle';
@@ -319,7 +325,7 @@ function handleNext(c) {
   if (!res) return send(c, { t: 'error', text: 'إنت مش في محادثة.' });
   const { other } = res;
   if (other) {
-    send(other, { t: 'partner_left', text: 'الشخص التاني ضغط تخطي.', requeued: true });
+    send(other, { t: 'partner_left', text: 'الشخص التاني طلب شخص جديد.', requeued: true });
     requeue(other, { front: true });
   }
   requeue(c, { front: false });
@@ -391,6 +397,7 @@ function handleReport(c, reason) {
     reportedIp: other ? other.ip : null,
   });
   if (reports.length > 200) reports.pop();
+  db.saveReport(reports[0]);
   markRoomReported(room.id);
   console.log(`[report] ${room.id} reason="${reasonText}"`);
 
@@ -401,6 +408,7 @@ function handleReport(c, reason) {
     send(other, { t: 'ended', text: 'تم إنهاء المحادثة بسبب إبلاغ.' });
     if (other.reports >= LIMITS.reportsBeforeBlock) {
       blockedIps.set(other.ip, Date.now() + LIMITS.blockMs);
+      db.block(other.ip, Date.now() + LIMITS.blockMs);
       setTimeout(() => other.conn.close(1008, 'reported'), 400);
     }
   }
@@ -476,10 +484,12 @@ function onPayload(c, payload) {
     room.log.push({ from: c.id, text: msg.text, ts: msg.ts });
     rollDay();
     stats.messages++;
+    db.addMessage({ roomId: room.id, ts: msg.ts, fromHash: hashIp(c.ip), text: msg.text });
+    db.bumpMessages();
     noteActivity(room, c, msg.text);
     if (room.log.length > 20) room.log.shift();
 
-    send(c, { t: 'msg', ...msg, mine: true, filtered: flags.profanity + flags.links + flags.phones > 0 });
+    send(c, { t: 'msg', ...msg, mine: true, filtered: flags.profanity + flags.links + flags.phones > 0, flags });
     send(other, { t: 'msg', ...msg, mine: false });
     return;
   }
@@ -490,6 +500,7 @@ function onPayload(c, payload) {
 // ---------------------------------------------------------------------------
 function blockIp(ip, ms) {
   blockedIps.set(ip, Date.now() + ms);
+  db.block(ip, Date.now() + ms);
   // نقفل أي اتصال شغال من العنوان ده على طول
   for (const c of clients) {
     if (c.ip === ip) {
@@ -502,6 +513,7 @@ function blockIp(ip, ms) {
 
 function unblockIp(ip) {
   blockedIps.delete(ip);
+  db.unblock(ip);
 }
 
 function closeRoomById(id) {
@@ -513,6 +525,7 @@ function closeRoomById(id) {
     c.state = 'idle';
   }
   rooms.delete(room.id);
+  db.endRoom(room);
   console.log(`[admin] closed room ${room.id}`);
   return { ok: true };
 }
@@ -598,6 +611,7 @@ const adminApi = {
       if (r.handled) handledReports.add(r.id);
       else handledReports.delete(r.id);
       saveHandled();
+      db.setHandled(r.id, r.handled);
       return { ok: true };
     }
     return { error: 'إجراء غير معروف.' };
@@ -678,6 +692,7 @@ attach(server, (conn, req) => {
   clients.add(c);
   rollDay();
   stats.visitors.add(hashIp(ip));
+  db.addVisitor(hashIp(ip));
   console.log(`[open] ${c.id} ip=${hashIp(ip)} online=${clients.size}`);
   send(c, { t: 'hello', id: c.id, online: onlineCount() });
   broadcastOnline();
@@ -717,9 +732,36 @@ setInterval(() => {
   for (const [ip, until] of blockedIps) if (until < now) blockedIps.delete(ip);
 }, 60 * 1000).unref?.();
 
-server.listen(PORT, HOST, () => {
-  console.log(`اتكلم شغال على http://localhost:${PORT}`);
-});
+function applyDbState(state) {
+  if (!state) return;
+  const now = Date.now();
+  for (const b of state.blocks) if (b.until > now) blockedIps.set(b.ip, b.until);
+  stats.messages = state.messagesToday || 0;
+  for (const h of state.visitors) stats.visitors.add(h);
+  if (state.reports.length) {
+    reports.length = 0;
+    for (const r of state.reports) reports.push(r);
+  }
+  if (state.activity.length) {
+    activity.length = 0;
+    for (const a of state.activity) {
+      activity.push({ id: 'a' + ++activitySeq, ts: a.ts, room: a.room, from: a.from, text: a.text, reported: a.reported });
+    }
+  }
+  console.log(
+    `[db] رجّعت ${state.reports.length} بلاغ، ${state.blocks.length} حظر، ${state.messagesToday} رسالة النهارده، ${state.visitors.length} زائر`
+  );
+}
+
+async function boot() {
+  const ok = await db.init();
+  if (ok) applyDbState(await db.loadState());
+  server.listen(PORT, HOST, () => {
+    console.log(`اتكلم شغال على http://localhost:${PORT}`);
+  });
+}
+
+boot();
 
 function shutdown() {
   console.log('بقطع الاتصالات وبقفل...');
