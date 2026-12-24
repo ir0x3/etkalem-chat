@@ -260,7 +260,7 @@
         els.peerName.textContent = m.name || 'شخص مجهول';
         if (m.country) {
           els.peerCountry.hidden = false;
-          els.peerCountry.textContent = (m.flag ? m.flag + ' ' : '') + m.country;
+          els.peerCountry.textContent = m.country;
         } else {
           els.peerCountry.hidden = true;
           els.peerCountry.textContent = '';

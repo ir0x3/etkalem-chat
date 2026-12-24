@@ -329,10 +329,10 @@ function tryPair() {
 
 function peerInfo(c) {
   if (!c) return { name: null, country: null, flag: null };
+  // بنبعت اسم الدولة بالعربي بس — من غير علم، لأن الإيموجي بيتحول لحروف على أجهزة كتير
   return {
     name: c.displayName || null,
     country: c.geo ? c.geo.nameAr : null,
-    flag: c.geo ? c.geo.flag : null,
   };
 }
 
