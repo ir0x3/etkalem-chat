@@ -31,6 +31,7 @@ const LIMITS = {
   sameIpPairDelayMs: 5000,
   lastPartnerCooldownMs: 45000,
   blockMs: 10 * 60 * 1000,
+  resumeGraceMs: Number(process.env.RESUME_GRACE_SEC || 90) * 1000,
   privateRoomTtlMs: Number(process.env.PRIVATE_ROOM_TTL_MIN || 60) * 60 * 1000,
   maxPrivateRooms: 500,
 };
@@ -42,6 +43,7 @@ const clients = new Set();
 let queue = []; // الناس اللي بتدور على حد
 const rooms = new Map(); // roomId -> room
 const privateRooms = new Map(); // code -> room (الغرف اللي بتتفتح بلينك)
+const pendingResume = new Map(); // clientId قديم -> { room, side, timer, name, geo }
 let roomSeq = 0;
 let msgSeq = 0;
 const perIp = new Map(); // ip -> { open, recent: [ts] }
@@ -548,7 +550,52 @@ function handleLeave(c) {
   send(c, { t: 'idle' });
 }
 
+function resumeSession(c, oldId) {
+  const entry = pendingResume.get(String(oldId || ''));
+  if (!entry) return send(c, { t: 'resume-failed' });
+  const { room, side, timer } = entry;
+  clearTimeout(timer);
+  pendingResume.delete(String(oldId));
+  if (!rooms.has(room.id)) return send(c, { t: 'resume-failed' });
+  const other = side === 'a' ? room.b : room.a;
+  room[side] = c;
+  c.room = room;
+  c.state = 'chat';
+  c.displayName = entry.name || c.displayName;
+  if (entry.geo) c.geo = entry.geo;
+  if (side === 'a') room.aHash = room.aHash || hashIp(c.ip);
+  else room.bHash = room.bHash || hashIp(c.ip);
+  send(c, { t: 'resumed', room: room.id });
+  if (other && !other.conn.closed) {
+    send(other, { t: 'sys', text: 'الاتصال رجع تاني، كمّلوا.' });
+    sendPeerInfo(other, c);
+  }
+  sendPeerInfo(c, other);
+  console.log(`[resume] ${room.id} side=${side}`);
+}
+
 function handleDisconnect(c) {
+  const roomNow = c.room;
+  if (roomNow && !roomNow.private) {
+    // بندّي فرصة للرجوع قبل ما نبلّغ الطرف التاني أو نقفل الغرفة
+    const side = roomNow.a === c ? 'a' : 'b';
+    const entry = { room: roomNow, side, name: c.displayName, geo: c.geo };
+    entry.timer = setTimeout(() => {
+      pendingResume.delete(c.id);
+      const other = side === 'a' ? roomNow.b : roomNow.a;
+      if (roomNow[side] !== c) return;
+      roomNow[side] = null;
+      if (other && !other.conn.closed) {
+        send(other, { t: 'partner_left', text: 'الشخص التاني قفل الصفحة.', requeued: true });
+        requeue(other, { front: true });
+      }
+      rooms.delete(roomNow.id);
+      db.endRoom(roomNow);
+    }, LIMITS.resumeGraceMs);
+    entry.timer.unref?.();
+    pendingResume.set(c.id, entry);
+    return;
+  }
   if (c.state === 'queued') {
     queue = queue.filter((x) => x !== c);
     return;
@@ -652,6 +699,8 @@ function onPayload(c, payload) {
     c.displayName = cleanDisplayName(payload.name);
     return send(c, { t: 'name', name: c.displayName });
   }
+
+  if (type === 'resume') return resumeSession(c, payload.id);
 
   if (type === 'join') return join(c);
 

@@ -71,6 +71,8 @@
   let typingTimer = null;
   let lastTypingSent = 0;
   let wasChatting = false;
+  let myId = '';
+  let resumeTried = false;
   let pendingPrivate = new URLSearchParams(location.search).get('r') || '';
   let privateLinkUrl = '';
 
@@ -92,11 +94,12 @@
         pendingPrivate = '';
         return;
       }
-      if (state === 'search') send({ t: 'join' });
-      if (wasChatting) {
-        wasChatting = false;
-        endScreen('الاتصال اتقطع', 'المحادثة اتقفلت لأن الاتصال بالسيرفر قطع. اضغط ابدأ محادثة جديدة.', true);
+      if (wasChatting && myId) {
+        // بنحاول نرجع لنفس المحادثة قبل أي حاجة
+        send({ t: 'resume', id: myId });
+        return;
       }
+      if (state === 'search') send({ t: 'join' });
     });
 
     ws.addEventListener('message', (ev) => {
@@ -111,8 +114,9 @@
 
     ws.addEventListener('close', () => {
       if (state === 'chat' || state === 'search') {
-        wasChatting = state === 'chat';
+        if (state === 'chat') wasChatting = true;
         els.banner.hidden = false;
+        els.banner.textContent = state === 'chat' ? 'الاتصال قطع، بجرب أرجعلك…' : 'بجرب أتصل…';
         scheduleReconnect();
       }
     });
@@ -229,7 +233,26 @@
   function handle(m) {
     switch (m.t) {
       case 'hello':
+        myId = m.id || myId;
         setOnline(m.online);
+        break;
+      case 'resumed':
+        wasChatting = false;
+        resumeTried = false;
+        els.banner.hidden = true;
+        setScreen('chat');
+        addSys('الاتصال رجع تاني، كمّلوا.');
+        break;
+      case 'resume-failed':
+        if (wasChatting) {
+          wasChatting = false;
+          els.banner.hidden = true;
+          els.searchTitle.textContent = 'المحادثة اتقفلت';
+          els.searchText.textContent = 'الطرف التاني مشي أو الغرفة اتقفلت. بندورلك على حد جديد…';
+          setScreen('search');
+          showToast('المحادثة اتقفلت، بندورلك على حد جديد.');
+          send({ t: 'join' });
+        }
         break;
       case 'online':
         setOnline(m.n);
