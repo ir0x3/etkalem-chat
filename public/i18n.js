@@ -84,12 +84,12 @@
       'privacy.note': 'الموقع شغال على استضافة Render وقاعدة بيانات Neon — الشركتين دول بيشغّلوا الخدمة وبيعالجوا البيانات عشان الموقع يشتغل. مفيش تحليلات ولا إعلانات ولا تتبّع، ومفيش بيع بيانات لحد.',
 
       'how.title': 'إزاي بيشتغل؟',
-      'how.1': 'دوس «ابدأ محادثة» وهندورلك على حد متاح دلوقتي.',
+      'how.1': 'دوس «ابدأ محادثة عشوائية» وهندورلك على حد متاح دلوقتي.',
       'how.2': 'أول ما حد ييجي، المحادثة تفتح على طول وتبدأوا تتكلموا.',
-      'how.3': 'لو حد خرج أو ضغط تخطي، اللي بعده في الطابور بياخد مكانه.',
+      'how.3': 'لو حد خرج أو ضغط «شخص جديد»، اللي بعده في الطابور بياخد مكانه.',
       'how.4': 'الكلام المسيء بيتنقح تلقائي، واللينكات والأرقام مش بتتبعت.',
-      'how.5': 'أي وقت: «تخطي» لشخص جديد، «إبلاغ» لإنهاء المحادثة وتسجيلها للمراجعة.',
-      'how.6': 'عايز تكلم صاحبك؟ «اعمل غرفة خاصة» وابعت اللينك — شخصين بس، ومن غير طابور.',
+      'how.5': 'أي وقت: «شخص جديد» تجيب حد تاني، و«إبلاغ» بينهي المحادثة ويسجلها للمراجعة.',
+      'how.6': 'عايز تكلم صاحبك؟ «اعمل غرفة خاصة وابعت اللينك» — شخصين بس، ومن غير طابور.',
       'how.hint': 'مفيش حسابات ولا تخزين للمحادثات. الإبلاغات بس هي اللي بتتسجل.',
 
       'report.title': 'إبلاغ عن الشخص ده',
@@ -112,7 +112,7 @@
       'state.privateGone': 'اللينك ده مابقاش شغال — الغرفة اتقفلت أو قعدت فاضية كتير. اعمل غرفة جديدة وابعت اللينك تاني.',
       'state.privateFull': 'الغرفة دي فيها شخصين خلاص. اعمل غرفة جديدة وابعت اللينك لحد تاني.',
 
-      'sys.matched': 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «تخطي» أو «إبلاغ».',
+      'sys.matched': 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «شخص جديد» أو «إبلاغ».',
       'sys.resumed': 'الاتصال رجع تاني، كمّلوا.',
       'sys.partnerLeft': 'الطرف التاني خرج من الغرفة.',
       'sys.partnerNext': 'الشخص التاني طلب شخص جديد.',
@@ -275,12 +275,12 @@
       'privacy.note': 'The site runs on Render for hosting and Neon for the database — those two companies run the service and process the data so the site can work. No analytics, no ads, no tracking, and no data sold to anyone.',
 
       'how.title': 'How does it work?',
-      'how.1': 'Press "Start a chat" and we look for someone free right now.',
+      'how.1': 'Press "Start a random chat" and we look for someone free right now.',
       'how.2': 'The moment someone arrives the chat opens and you start talking.',
-      'how.3': 'If someone leaves or skips, the next person in the queue takes their place.',
+      'how.3': 'If someone leaves or presses "New person", the next person in the queue takes their place.',
       'how.4': 'Abusive words get filtered automatically, and links and phone numbers are not sent.',
-      'how.5': 'Any time: "Skip" for a new person, "Report" to end the chat and log it for review.',
-      'how.6': 'Want to talk to a friend? "Make a private room" and send the link — two people only, no queue.',
+      'how.5': 'Any time: "New person" for someone else, "Report" to end the chat and log it for review.',
+      'how.6': 'Want to talk to a friend? "Make a private room and share the link" — two people only, no queue.',
       'how.hint': 'No accounts and no stored conversations. Only reports get logged.',
 
       'report.title': 'Report this person',
@@ -303,7 +303,7 @@
       'state.privateGone': 'This link no longer works — the room was closed or sat empty too long. Make a new room and send the link again.',
       'state.privateFull': 'That room already has two people. Make a new room and send the link to someone else.',
 
-      'sys.matched': 'You are connected to someone new. Be decent, and if you are not comfortable press "Skip" or "Report".',
+      'sys.matched': 'You are connected to someone new. Be decent, and if you are not comfortable press "New person" or "Report".',
       'sys.resumed': 'You are back, carry on.',
       'sys.partnerLeft': 'The other person left the room.',
       'sys.partnerNext': 'The other person asked for someone new.',

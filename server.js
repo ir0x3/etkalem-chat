@@ -377,7 +377,7 @@ function openRoom(a, b) {
   for (const c of [a, b]) {
     send(c, {
       t: 'sys',
-      text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «تخطي» أو «إبلاغ».', key: 'matched',
+      text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «شخص جديد» أو «إبلاغ».', key: 'matched',
     });
   }
   indexRoom(room);
@@ -451,7 +451,7 @@ function joinPrivateRoom(c, rawCode) {
     sendPeerInfo(p, p === room.a ? room.b : room.a);
   }
   for (const p of [room.a, room.b]) {
-    if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «إبلاغ».', key: 'matched' });
+    if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «شخص جديد» أو «إبلاغ».', key: 'matched' });
   }
   indexRoom(room);
   console.log(`[private] join ${room.id} code=${code}`);
