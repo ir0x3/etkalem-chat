@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: etkalem-chat
+    name: talkwithme
     runtime: node
     plan: free
     region: frankfurt

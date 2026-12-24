@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://etkalem-chat.onrender.com/sitemap.xml
+Sitemap: https://talkwithme.onrender.com/sitemap.xml
