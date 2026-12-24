@@ -58,7 +58,7 @@
         </div>
         <h1 data-i18n="home.title">اتكلم مع شخص جديد</h1>
         <p class="lead" data-i18n="home.lead">محادثة عشوائية بين شخصين. من غير اسم، ومن غير تسجيل، ومن غير حساب.</p>
-        <p class="privacy-line"><span data-i18n="home.privacy">الرسايل بتتمسح بعد ٢٤ ساعة، والبلاغات بنحتفظ بيها ٧ أيام، وعنوان الشبكة بيتخزن مشفّر.</span> <button class="linkish inline" id="btn-privacy" type="button" data-i18n="home.privacyMore">التفاصيل</button></p>
+        <p class="privacy-line"><span data-i18n="home.privacy">الرسايل بتتمسح بعد ٢٤ ساعة، والبلاغات بنحتفظ بيها ٧ أيام، وعنوان الشبكة بيتخزن مشفّر (hash) للحد من الإساءة — العنوان نفسه بنحتفظ بيه بس طول ما فيه حظر شغال، وبيتمسح أول ما الحظر يخلص.</span> <button class="linkish inline" id="btn-privacy" type="button" data-i18n="home.privacyMore">التفاصيل</button></p>
         <label class="name-field">
           <span data-i18n="home.nameLabel">اسمك (اختياري)</span>
           <input id="nameInput" type="text" maxlength="20" autocomplete="off" data-i18n-ph="home.namePlaceholder" placeholder="سيبه فاضي وتبقى مجهول" />
@@ -82,15 +82,15 @@
       <ul class="features">
         <li>
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg></span>
-          <div><b data-i18n="feat1.t">مجهول تماماً</b><small data-i18n="feat1.d">مفيش أسماء ولا حسابات ولا صور</small></div>
+          <div><b data-i18n="feat1.t">مجهول من غير حساب</b><small data-i18n="feat1.d">مفيش حسابات ولا صور. الاسم اختياري، ولو كتبته الطرف التاني بيشوفه</small></div>
         </li>
         <li>
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg></span>
-          <div><b data-i18n="feat2.t">تخطي في أي وقت</b><small data-i18n="feat2.d">مش عاجبك؟ دوس تخطي ونجيبلك حد تاني</small></div>
+          <div><b data-i18n="feat2.t">غيّر اللي بتكلمه في أي وقت</b><small data-i18n="feat2.d">مش عاجبك؟ اضغط «شخص جديد» ونجيبلك حد تاني</small></div>
         </li>
         <li>
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <div><b data-i18n="feat3.t">إبلاغ فوري</b><small data-i18n="feat3.d">الإبلاغ بينهي المحادثة على طول</small></div>
+          <div><b data-i18n="feat3.t">إبلاغ فوري</b><small data-i18n="feat3.d">اضغط «إبلاغ» والمحادثة بتتقفل على طول</small></div>
         </li>
       </ul>
     </section>
@@ -128,7 +128,7 @@
       </form>
 
       <div class="actions">
-        <button class="btn ghost" id="btn-next" data-i18n-title="chat.nextTitle" title="تخطي لشخص جديد" data-i18n-aria="chat.nextTitle" aria-label="تخطي لشخص جديد"><span data-i18n="chat.next">شخص جديد</span></button>
+        <button class="btn ghost" id="btn-next" data-i18n-title="chat.nextTitle" title="تجيب حد جديد بدل اللي بتكلمه" data-i18n-aria="chat.nextTitle" aria-label="تجيب حد جديد بدل اللي بتكلمه"><span data-i18n="chat.next">شخص جديد</span></button>
         <button class="btn danger-ghost" id="btn-report" data-i18n="chat.report">إبلاغ</button>
         <button class="btn ghost" id="btn-leave" data-i18n="chat.leave">خروج</button>
       </div>
