@@ -174,7 +174,22 @@
   // ---------------------------------------------------------------- المحادثة
   function clock(ts) {
     const d = ts ? new Date(ts) : new Date();
-    return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    const locale = (window.I18N && window.I18N.lang === 'en') ? 'en-US' : 'ar-EG';
+    return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // اسم الدولة بلغة الزائر: السيرفر بيبعت الكود، وإحنا بنسمّيه بالعربي أو الإنجليزي
+  function countryFor(m) {
+    const code = m.countryCode;
+    const lang = window.I18N ? window.I18N.lang : 'ar';
+    if (code) {
+      try {
+        const dn = new Intl.DisplayNames([lang === 'en' ? 'en' : 'ar'], { type: 'region' });
+        const name = dn.of(code);
+        if (name) return name;
+      } catch {}
+    }
+    return m.country || '';
   }
 
   // سبب التنقيح: كلام ممنوع، ولا لينك/رقم، ولا الاتنين
@@ -288,9 +303,10 @@
         break;
       case 'peer':
         els.peerName.textContent = m.name || t('chat.peerDefault');
-        if (m.country) {
+        const countryLabel = countryFor(m);
+        if (countryLabel) {
           els.peerCountry.hidden = false;
-          els.peerCountry.textContent = m.country;
+          els.peerCountry.textContent = countryLabel;
         } else {
           els.peerCountry.hidden = true;
           els.peerCountry.textContent = '';

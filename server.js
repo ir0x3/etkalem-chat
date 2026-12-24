@@ -345,6 +345,7 @@ function peerInfo(c) {
   return {
     name: c.displayName || null,
     country: c.geo ? c.geo.nameAr : null,
+    countryCode: c.geo ? c.geo.code || null : null,
   };
 }
 
