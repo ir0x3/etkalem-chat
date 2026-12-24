@@ -376,7 +376,7 @@ function openRoom(a, b) {
   for (const c of [a, b]) {
     send(c, {
       t: 'sys',
-      text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «تخطي» أو «إبلاغ».',
+      text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «تخطي» أو «إبلاغ».', key: 'matched',
     });
   }
   indexRoom(room);
@@ -393,9 +393,9 @@ function newPrivateCode() {
 
 // غرفة خاصة: لينك واحد، شخصين بالكتير، من غير طابور
 function createPrivateRoom(c) {
-  if (c.state === 'chat' && c.room) return send(c, { t: 'error', text: 'إنت في محادثة بالفعل.' });
+  if (c.state === 'chat' && c.room) return send(c, { t: 'error', text: 'إنت في محادثة بالفعل.', key: 'privateBusy' });
   if (privateRooms.size >= LIMITS.maxPrivateRooms) {
-    return send(c, { t: 'error', text: 'الغرف كتير دلوقتي، جرّب تاني بعد شوية.' });
+    return send(c, { t: 'error', text: 'الغرف كتير دلوقتي، جرّب تاني بعد شوية.', key: 'roomsBusy' });
   }
   if (c.state === 'queued') queue = queue.filter((x) => x !== c);
   const code = newPrivateCode();
@@ -450,7 +450,7 @@ function joinPrivateRoom(c, rawCode) {
     sendPeerInfo(p, p === room.a ? room.b : room.a);
   }
   for (const p of [room.a, room.b]) {
-    if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «إبلاغ».' });
+    if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «إبلاغ».', key: 'matched' });
   }
   indexRoom(room);
   console.log(`[private] join ${room.id} code=${code}`);
@@ -465,7 +465,7 @@ function leavePrivateRoom(c) {
   c.room = null;
   c.state = 'idle';
   if (other && !other.conn.closed) {
-    send(other, { t: 'partner_left', text: 'الطرف التاني خرج من الغرفة.', requeued: false });
+    send(other, { t: 'partner_left', text: 'الطرف التاني خرج من الغرفة.', key: 'partnerLeft', requeued: false });
     other.room = room;
   }
   if (!room.a && !room.b) {
@@ -533,10 +533,10 @@ function join(c) {
 function handleNext(c) {
   if (c.room && c.room.private) return handleLeave(c);
   const res = leaveRoom(c);
-  if (!res) return send(c, { t: 'error', text: 'إنت مش في محادثة.' });
+  if (!res) return send(c, { t: 'error', text: 'إنت مش في محادثة.', key: 'notInChat' });
   const { other } = res;
   if (other) {
-    send(other, { t: 'partner_left', text: 'الشخص التاني طلب شخص جديد.', requeued: true });
+    send(other, { t: 'partner_left', text: 'الشخص التاني طلب شخص جديد.', key: 'partnerNext', requeued: true });
     requeue(other, { front: true });
   }
   requeue(c, { front: false });
@@ -550,7 +550,7 @@ function handleLeave(c) {
     if (res.other && !res.other.conn.closed) {
       res.other.room = null;
       res.other.state = 'idle';
-      send(res.other, { t: 'ended', text: 'الطرف التاني خرج، الغرفة اتقفلت. تقدر تعمل غرفة جديدة أو تبدأ شات عشوائي.' });
+      send(res.other, { t: 'ended', text: 'الطرف التاني خرج، الغرفة اتقفلت. تقدر تعمل غرفة جديدة أو تبدأ شات عشوائي.', key: 'partnerClosed' });
     }
     privateRooms.delete(res.room.code);
     c.state = 'idle';
@@ -558,7 +558,7 @@ function handleLeave(c) {
     return;
   }
   if (res && res.other) {
-    send(res.other, { t: 'partner_left', text: 'الشخص التاني خرج من المحادثة.', requeued: true });
+    send(res.other, { t: 'partner_left', text: 'الشخص التاني خرج من المحادثة.', key: 'partnerLeft', requeued: true });
     requeue(res.other, { front: true });
   }
   c.state = 'idle';
@@ -590,7 +590,7 @@ function resumeSession(c, oldId) {
   const other = side === 'a' ? room.b : room.a;
   send(c, { t: 'resumed', room: room.id });
   if (other && !other.conn.closed) {
-    send(other, { t: 'sys', text: 'الاتصال رجع تاني، كمّلوا.' });
+    send(other, { t: 'sys', text: 'الاتصال رجع تاني، كمّلوا.', key: 'resumed' });
     sendPeerInfo(other, c);
   }
   sendPeerInfo(c, other);
@@ -608,7 +608,7 @@ function handleDisconnect(c) {
       if (roomNow[side] !== c) return;
       roomNow[side] = null;
       if (other && !other.conn.closed) {
-        send(other, { t: 'partner_left', text: 'الشخص التاني قفل الصفحة.', requeued: true });
+        send(other, { t: 'partner_left', text: 'الشخص التاني قفل الصفحة.', key: 'partnerLeft', requeued: true });
         requeue(other, { front: true });
       }
       rooms.delete(roomNow.id);
@@ -629,14 +629,14 @@ function handleDisconnect(c) {
       res.other.state = 'idle';
       send(res.other, {
         t: 'ended',
-        text: 'الطرف التاني قفل الصفحة، الغرفة اتقفلت. تقدر تعمل غرفة جديدة أو تبدأ شات عشوائي.',
+        text: 'الطرف التاني قفل الصفحة، الغرفة اتقفلت. تقدر تعمل غرفة جديدة أو تبدأ شات عشوائي.', key: 'partnerClosed',
       });
     }
     privateRooms.delete(res.room.code);
     return;
   }
   if (res && res.other && !res.other.conn.closed) {
-    send(res.other, { t: 'partner_left', text: 'الشخص التاني قفل الصفحة.', requeued: true });
+    send(res.other, { t: 'partner_left', text: 'الشخص التاني قفل الصفحة.', key: 'partnerLeft', requeued: true });
     requeue(res.other, { front: true });
   }
 }
@@ -655,7 +655,7 @@ function writeReport(entry) {
 
 function handleReport(c, reason) {
   const room = c.room;
-  if (!room) return send(c, { t: 'error', text: 'إنت مش في محادثة.' });
+  if (!room) return send(c, { t: 'error', text: 'إنت مش في محادثة.', key: 'notInChat' });
   const other = room.a === c ? room.b : room.a;
   const reasonText = String(reason == null ? '' : reason).slice(0, 160).replace(/\s+/g, ' ').trim();
 
@@ -700,7 +700,7 @@ function handleReport(c, reason) {
 
   if (other && !other.conn.closed) {
     other.reports++;
-    send(other, { t: 'ended', text: 'تم إنهاء المحادثة بسبب إبلاغ.' });
+    send(other, { t: 'ended', text: 'تم إنهاء المحادثة بسبب إبلاغ.', key: 'reportedEnd' });
     if (other.reports >= LIMITS.reportsBeforeBlock) {
       blockedIps.set(other.ip, Date.now() + LIMITS.blockMs);
       db.block(other.ip, Date.now() + LIMITS.blockMs);
@@ -749,33 +749,33 @@ function onPayload(c, payload) {
   if (type === 'msg') {
     if (Date.now() < c.mutedUntil) {
       const left = Math.ceil((c.mutedUntil - Date.now()) / 1000);
-      return send(c, { t: 'muted', text: `ممنوع تبعت لمدة ${left} ثانية، اهدى شوية.` });
+      return send(c, { t: 'muted', text: `ممنوع تبعت لمدة ${left} ثانية، اهدى شوية.`, key: 'muted', n: left });
     }
     if (!takeToken(c)) {
       c.warnings++;
       if (c.warnings === 1) {
-        return send(c, { t: 'sys', text: 'على راحتك شوية، إنت بتبعت بسرعة.' });
+        return send(c, { t: 'sys', text: 'على راحتك شوية، إنت بتبعت بسرعة.', key: 'slow' });
       }
       if (c.warnings === 2) {
         c.mutedUntil = Date.now() + 10000;
-        return send(c, { t: 'muted', text: 'ممنوع تبعت لمدة 10 ثواني، اهدى شوية.' });
+        return send(c, { t: 'muted', text: 'ممنوع تبعت لمدة 10 ثواني، اهدى شوية.', key: 'muted', n: 10 });
       }
       const room = c.room;
       if (room) {
         const other = room.a === c ? room.b : room.a;
         leaveRoom(c);
         if (other) {
-          send(other, { t: 'partner_left', text: 'الشخص التاني اتقفل بسبب سرعة الرسايل.', requeued: true });
+          send(other, { t: 'partner_left', text: 'الشخص التاني اتقفل بسبب سرعة الرسايل.', key: 'partnerLeft', requeued: true });
           requeue(other, { front: true });
         }
       }
       c.state = 'idle';
-      send(c, { t: 'ended', text: 'اتقفل الاتصال بسبب سرعة الرسايل. جرّب تاني بعد شوية.' });
+      send(c, { t: 'ended', text: 'اتقفل الاتصال بسبب سرعة الرسايل. جرّب تاني بعد شوية.', key: 'slowKick' });
       setTimeout(() => c.conn.close(1008, 'flood'), 500);
       return;
     }
 
-    if (c.state !== 'chat' || !c.room) return send(c, { t: 'error', text: 'إنت مش في محادثة.' });
+    if (c.state !== 'chat' || !c.room) return send(c, { t: 'error', text: 'إنت مش في محادثة.', key: 'notInChat' });
 
     const raw = String(payload.text == null ? '' : payload.text);
     if (raw.length > 2000) return;
@@ -826,7 +826,7 @@ function closeRoomById(id) {
   const room = rooms.get(id);
   if (!room) return { error: 'المحادثة دي مش موجودة (يمكن اتقفلت).' };
   for (const c of [room.a, room.b]) {
-    send(c, { t: 'ended', text: 'المحادثة اتقفلت من الإدارة.' });
+    send(c, { t: 'ended', text: 'المحادثة اتقفلت من الإدارة.', key: 'adminClosed' });
     c.room = null;
     c.state = 'idle';
   }
@@ -841,7 +841,7 @@ function clearQueue() {
   queue = [];
   for (const c of waiting) {
     c.state = 'idle';
-    send(c, { t: 'ended', text: 'تم مسح الطابور، جرّب تبدأ من جديد.' });
+    send(c, { t: 'ended', text: 'تم مسح الطابور، جرّب تبدأ من جديد.', key: 'queueCleared' });
   }
   console.log(`[admin] cleared queue (${waiting.length})`);
   return { ok: true, cleared: waiting.length };
@@ -992,7 +992,7 @@ const server = http.createServer((req, res) => {
 attach(server, (conn, req) => {
   const ip = ipOf(req);
   if (!allowConnection(ip)) {
-    conn.send({ t: 'error', text: 'في محاولات كتير من الشبكة دي. جرّب تاني بعد شوية.' });
+    conn.send({ t: 'error', text: 'في محاولات كتير من الشبكة دي. جرّب تاني بعد شوية.', key: 'tooMany' });
     conn.close(1008, 'limit');
     return;
   }

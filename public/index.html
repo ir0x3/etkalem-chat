@@ -35,16 +35,17 @@
         <span>Talk With Me</span>
       </div>
       <div class="topbar-actions">
-        <div class="online-pill" id="onlinePill" title="عدد الناس المتصلة دلوقتي">
+        <div class="online-pill" id="onlinePill" data-i18n-title="online.title" title="عدد الناس المتصلة دلوقتي">
           <span class="pulse"></span>
           <b id="onlineCount">٠</b>
-          <span class="online-word">متصل</span>
+          <span class="online-word" data-i18n="online.label">متصل</span>
         </div>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="حوّل للوضع الليلي" title="حوّل للوضع الليلي">
+        <button class="theme-btn" id="themeBtn" type="button" data-i18n-aria="theme.ariaToDark" data-i18n-title="theme.ariaToDark" aria-label="حوّل للوضع الليلي" title="حوّل للوضع الليلي">
           <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <span id="themeLabel">ليلي</span>
+          <span id="themeLabel" data-i18n="theme.toDark">ليلي</span>
         </button>
+        <button class="lang-btn" id="langBtn" type="button" data-i18n-aria="lang.switchAria" aria-label="Switch to English"><span id="langLabel" data-i18n="lang.switchTo">EN</span></button>
       </div>
     </header>
 
@@ -52,44 +53,44 @@
     <section class="screen" id="screen-home">
       <div class="hero">
         <div class="art" aria-hidden="true">
-          <span class="bubble b1">أهلاً!</span>
-          <span class="bubble b2">إزيك؟ عامل إيه</span>
+          <span class="bubble b1" data-i18n="home.bubble1">أهلاً!</span>
+          <span class="bubble b2" data-i18n="home.bubble2">إزيك؟ عامل إيه</span>
         </div>
-        <h1>اتكلم مع شخص جديد</h1>
-        <p class="lead">محادثة عشوائية بين شخصين. من غير اسم، ومن غير تسجيل، ومن غير حساب.</p>
-        <p class="privacy-line">الرسايل بتتمسح بعد ٢٤ ساعة، والبلاغات بنحتفظ بيها ٧ أيام، وعنوان الشبكة بيتخزن مشفّر. <button class="linkish inline" id="btn-privacy" type="button">التفاصيل</button></p>
+        <h1 data-i18n="home.title">اتكلم مع شخص جديد</h1>
+        <p class="lead" data-i18n="home.lead">محادثة عشوائية بين شخصين. من غير اسم، ومن غير تسجيل، ومن غير حساب.</p>
+        <p class="privacy-line"><span data-i18n="home.privacy">الرسايل بتتمسح بعد ٢٤ ساعة، والبلاغات بنحتفظ بيها ٧ أيام، وعنوان الشبكة بيتخزن مشفّر.</span> <button class="linkish inline" id="btn-privacy" type="button" data-i18n="home.privacyMore">التفاصيل</button></p>
         <label class="name-field">
-          <span>اسمك (اختياري)</span>
-          <input id="nameInput" type="text" maxlength="20" autocomplete="off" placeholder="سيبه فاضي وتبقى مجهول" />
+          <span data-i18n="home.nameLabel">اسمك (اختياري)</span>
+          <input id="nameInput" type="text" maxlength="20" autocomplete="off" data-i18n-ph="home.namePlaceholder" placeholder="سيبه فاضي وتبقى مجهول" />
         </label>
-        <button class="btn primary big" id="btn-start">ابدأ محادثة عشوائية</button>
-        <button class="btn ghost big" id="btn-private">اعمل غرفة خاصة وابعت اللينك</button>
+        <button class="btn primary big" id="btn-start" data-i18n="home.start">ابدأ محادثة عشوائية</button>
+        <button class="btn ghost big" id="btn-private" data-i18n="home.private">اعمل غرفة خاصة وابعت اللينك</button>
 
         <div class="private-box" id="privateBox" hidden>
-          <b>الغرفة جاهزة</b>
-          <p class="muted">ابعت اللينك ده لصاحبك، وأول ما يفتحه هيتوصل بيك على طول من غير طابور.</p>
-          <input id="privateLink" readonly dir="ltr" inputmode="url" aria-label="لينك الغرفة" />
+          <b data-i18n="home.privateReady">الغرفة جاهزة</b>
+          <p class="muted" data-i18n="home.privateHint1">ابعت اللينك ده لصاحبك، وأول ما يفتحه هيتوصل بيك على طول من غير طابور.</p>
+          <input id="privateLink" readonly dir="ltr" inputmode="url" data-i18n-aria="home.privateLinkAria" aria-label="لينك الغرفة" />
           <div class="private-actions">
-            <button class="btn primary" id="btn-share">شارك اللينك</button>
-            <button class="btn ghost" id="btn-copy">انسخ</button>
+            <button class="btn primary" id="btn-share" data-i18n="home.share">شارك اللينك</button>
+            <button class="btn ghost" id="btn-copy" data-i18n="home.copy">انسخ</button>
           </div>
-          <small class="muted" id="privateHint">اللينك بيقفل لوحده لو الغرفة فضلت فاضية فترة.</small>
+          <small class="muted" id="privateHint" data-i18n="home.privateHint2">اللينك بيقفل لوحده لو الغرفة فضلت فاضية فترة.</small>
         </div>
 
-        <button class="linkish" id="btn-how">إزاي بيشتغل؟</button>
+        <button class="linkish" id="btn-how" data-i18n="home.how">إزاي بيشتغل؟</button>
       </div>
       <ul class="features">
         <li>
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg></span>
-          <div><b>مجهول تماماً</b><small>مفيش أسماء ولا حسابات ولا صور</small></div>
+          <div><b data-i18n="feat1.t">مجهول تماماً</b><small data-i18n="feat1.d">مفيش أسماء ولا حسابات ولا صور</small></div>
         </li>
         <li>
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg></span>
-          <div><b>تخطي في أي وقت</b><small>مش عاجبك؟ دوس تخطي ونجيبلك حد تاني</small></div>
+          <div><b data-i18n="feat2.t">تخطي في أي وقت</b><small data-i18n="feat2.d">مش عاجبك؟ دوس تخطي ونجيبلك حد تاني</small></div>
         </li>
         <li>
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <div><b>إبلاغ فوري</b><small>الإبلاغ بينهي المحادثة على طول</small></div>
+          <div><b data-i18n="feat3.t">إبلاغ فوري</b><small data-i18n="feat3.d">الإبلاغ بينهي المحادثة على طول</small></div>
         </li>
       </ul>
     </section>
@@ -97,9 +98,9 @@
     <!-- البحث -->
     <section class="screen center" id="screen-search" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <h2 id="searchTitle">بندور على حد يسلّف معاك…</h2>
-      <p class="muted" id="searchText">ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.</p>
-      <button class="btn ghost" id="btn-cancel">إلغاء</button>
+      <h2 id="searchTitle" data-i18n="search.title">بندور على حد يسلّف معاك…</h2>
+      <p class="muted" id="searchText" data-i18n="search.text">ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.</p>
+      <button class="btn ghost" id="btn-cancel" data-i18n="search.cancel">إلغاء</button>
     </section>
 
     <!-- المحادثة -->
@@ -108,105 +109,106 @@
         <div class="peer">
           <span class="avatar">؟</span>
           <div>
-            <strong id="peerName">شخص مجهول</strong>
-            <small id="peerStatus"><i class="live"></i> متصل دلوقتي</small>
+            <strong id="peerName" data-i18n="chat.peerDefault">شخص مجهول</strong>
+            <small id="peerStatus"><i class="live"></i> <span data-i18n="chat.peerOnline">متصل دلوقتي</span></small>
             <small id="peerCountry" class="peer-country" hidden></small>
           </div>
         </div>
-        <button class="icon-btn" id="btn-report-top" aria-label="إبلاغ">⚑</button>
+        <button class="icon-btn" id="btn-report-top" data-i18n-aria="chat.report" aria-label="إبلاغ">⚑</button>
       </div>
 
       <div class="log" id="log" role="log" aria-live="polite"></div>
-      <div class="typing" id="typing" hidden><span></span><span></span><span></span> بيكتب…</div>
+      <div class="typing" id="typing" hidden><span></span><span></span><span></span> <span data-i18n="chat.typing">بيكتب…</span></div>
 
       <form class="composer" id="composer" autocomplete="off">
-        <input id="input" placeholder="اكتب رسالتك…" maxlength="400" aria-label="رسالتك" />
-        <button class="send" type="submit" id="btn-send" aria-label="إرسال">
+        <input id="input" data-i18n-ph="chat.inputPlaceholder" placeholder="اكتب رسالتك…" maxlength="400" data-i18n-aria="chat.inputAria" aria-label="رسالتك" />
+        <button class="send" type="submit" id="btn-send" data-i18n-aria="chat.send" aria-label="إرسال">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/></svg>
         </button>
       </form>
 
       <div class="actions">
-        <button class="btn ghost" id="btn-next" title="تخطي لشخص جديد" aria-label="تخطي لشخص جديد">شخص جديد</button>
-        <button class="btn danger-ghost" id="btn-report">إبلاغ</button>
-        <button class="btn ghost" id="btn-leave">خروج</button>
+        <button class="btn ghost" id="btn-next" data-i18n-title="chat.nextTitle" title="تخطي لشخص جديد" data-i18n-aria="chat.nextTitle" aria-label="تخطي لشخص جديد"><span data-i18n="chat.next">شخص جديد</span></button>
+        <button class="btn danger-ghost" id="btn-report" data-i18n="chat.report">إبلاغ</button>
+        <button class="btn ghost" id="btn-leave" data-i18n="chat.leave">خروج</button>
       </div>
     </section>
 
     <!-- النهاية -->
     <section class="screen center" id="screen-ended" hidden>
       <div class="done-icon" id="endedIcon">✓</div>
-      <h2 id="endedTitle">المحادثة خلصت</h2>
-      <p class="muted" id="endedText">نتمنى تكون اتكلمت مع حد كويس.</p>
-      <button class="btn primary" id="btn-again">ابدأ محادثة جديدة</button>
+      <h2 id="endedTitle" data-i18n="ended.title">المحادثة خلصت</h2>
+      <p class="muted" id="endedText" data-i18n="ended.text">نتمنى تكون اتكلمت مع حد كويس.</p>
+      <button class="btn primary" id="btn-again" data-i18n="ended.again">ابدأ محادثة جديدة</button>
     </section>
 
     <footer class="foot">
-      <span>Talk With Me — شات عشوائي. خليك محترم، والباقي هيمشي كويس.</span>
-      <span class="foot-links"><a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a></span>
+      <span data-i18n="foot.text">Talk With Me — شات عشوائي. خليك محترم، والباقي هيمشي كويس.</span>
+      <span class="foot-links"><a href="/privacy" data-i18n="foot.privacy">الخصوصية</a> · <a href="/terms" data-i18n="foot.terms">الشروط</a></span>
     </footer>
   </div>
 
   <!-- إزاي بيشتغل -->
   <div class="modal-backdrop" id="modal-privacy" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
-      <button class="modal-x" data-close="modal-privacy" aria-label="إغلاق">✕</button>
-      <h2 id="privacyTitle">إيه اللي بنحتفظ بيه؟</h2>
+      <button class="modal-x" data-close="modal-privacy" data-i18n-aria="modal.close" aria-label="إغلاق">✕</button>
+      <h2 id="privacyTitle" data-i18n="privacy.title">إيه اللي بنحتفظ بيه؟</h2>
       <ul class="privacy-list">
-        <li><b>مفيش أسماء ولا حسابات.</b> مفيش تسجيل ولا إيميل ولا رقم تليفون.</li>
-        <li><b>نص الرسايل:</b> بيتخزن لمدة ٢٤ ساعة بس (عشان لو حد أبلغ نقدر نشوف اللي اتقال)، وبعدها بيتمسح أوتوماتيك.</li>
-        <li><b>البلاغات:</b> بنحتفظ بالبلاغ نفسه لمدة ٧ أيام، ونص آخر الرسايل بيتمسح بعد ٧ أيام.</li>
-        <li><b>عنوان الشبكة (IP):</b> في الاستخدام العادي بيتخزن <b>مشفّر</b> (hash) ومش بنقدر نرجّعه. الاستثناء الوحيد: لما بنحظر عنوان، بنحتفظ بالعنوان نفسه عشان الحظر يتنفّذ، وبيتمسح أوتوماتيك أول ما الحظر يخلص.</li>
-        <li><b>الدولة:</b> بنحددها من عنوان الشبكة على السيرفر (مش من المتصفح) وبنعرضها للطرف التاني في المحادثة — الدولة بس، من غير مدينة ولا أي تفاصيل أدق. لو معرفناهاش بنعرض مفيش.</li>
-        <li><b>الاسم:</b> لو كتبت اسم، هو اللي بيظهر للطرف التاني. لو سيبته فاضي بتظهر «مجهول». الاسم مش بيتحفظ بعد ما المحادثة تخلص، وبيخضع لنفس قواعد الفلتر.</li>
-        <li><b>أرقام عامة:</b> عدد الرسايل والزوار في اليوم — من غير أي محتوى.</li>
+        <li><b data-i18n="privacy.1.t">مفيش أسماء ولا حسابات.</b> <span data-i18n="privacy.1.b">مفيش تسجيل ولا إيميل ولا رقم تليفون.</span></li>
+        <li><b data-i18n="privacy.2.t">نص الرسايل:</b> <span data-i18n="privacy.2.b">بيتخزن لمدة ٢٤ ساعة بس (عشان لو حد أبلغ نقدر نشوف اللي اتقال)، وبعدها بيتمسح أوتوماتيك.</span></li>
+        <li><b data-i18n="privacy.3.t">البلاغات:</b> <span data-i18n="privacy.3.b">بنحتفظ بالبلاغ نفسه لمدة ٧ أيام، ونص آخر الرسايل بيتمسح بعد ٧ أيام.</span></li>
+        <li><b data-i18n="privacy.4.t">عنوان الشبكة (IP):</b> <span data-i18n="privacy.4.b">في الاستخدام العادي بيتخزن مشفّر (hash) ومش بنقدر نرجّعه. الاستثناء الوحيد: لما بنحظر عنوان، بنحتفظ بالعنوان نفسه عشان الحظر يتنفّذ، وبيتمسح أوتوماتيك أول ما الحظر يخلص.</span></li>
+        <li><b data-i18n="privacy.5.t">الدولة:</b> <span data-i18n="privacy.5.b">بنحددها من عنوان الشبكة على السيرفر (مش من المتصفح) وبنعرضها للطرف التاني في المحادثة — الدولة بس، من غير مدينة ولا أي تفاصيل أدق. لو معرفناهاش بنعرض مفيش.</span></li>
+        <li><b data-i18n="privacy.6.t">الاسم:</b> <span data-i18n="privacy.6.b">لو كتبت اسم، هو اللي بيظهر للطرف التاني. لو سيبته فاضي بتظهر «مجهول». الاسم مش بيتحفظ بعد ما المحادثة تخلص، وبيخضع لنفس قواعد الفلتر.</span></li>
+        <li><b data-i18n="privacy.7.t">أرقام عامة:</b> <span data-i18n="privacy.7.b">عدد الرسايل والزوار في اليوم — من غير أي محتوى.</span></li>
       </ul>
-      <p class="muted">الموقع شغال على استضافة <b>Render</b> وقاعدة بيانات <b>Neon</b> — الشركتين دول بيشغّلوا الخدمة وبيعالجوا البيانات عشان الموقع يشتغل. مفيش تحليلات ولا إعلانات ولا تتبّع، ومفيش بيع بيانات لحد.</p>
-      <button class="btn primary" data-close="modal-privacy">تمام</button>
+      <p class="muted" data-i18n="privacy.note">الموقع شغال على استضافة Render وقاعدة بيانات Neon — الشركتين دول بيشغّلوا الخدمة وبيعالجوا البيانات عشان الموقع يشتغل. مفيش تحليلات ولا إعلانات ولا تتبّع، ومفيش بيع بيانات لحد.</p>
+      <button class="btn primary" data-close="modal-privacy" data-i18n="modal.ok">تمام</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="modal-how" hidden>
     <div class="modal">
-      <button class="modal-x" data-close="modal-how" aria-label="إغلاق">✕</button>
-      <h3>إزاي بيشتغل؟</h3>
+      <button class="modal-x" data-close="modal-how" data-i18n-aria="modal.close" aria-label="إغلاق">✕</button>
+      <h3 data-i18n="how.title">إزاي بيشتغل؟</h3>
       <ol class="steps">
-        <li>دوس «ابدأ محادثة» وهندورلك على حد متاح دلوقتي.</li>
-        <li>أول ما حد ييجي، المحادثة تفتح على طول وتبدأوا تتكلموا.</li>
-        <li>لو حد خرج أو ضغط تخطي، اللي بعده في الطابور بياخد مكانه.</li>
-        <li>الكلام المسيء بيتنقح تلقائي، واللينكات والأرقام مش بتتبعت.</li>
-        <li>أي وقت: «تخطي» لشخص جديد، «إبلاغ» لإنهاء المحادثة وتسجيلها للمراجعة.</li>
-        <li>عايز تكلم صاحبك؟ «اعمل غرفة خاصة» وابعت اللينك — شخصين بس، ومن غير طابور.</li>
+        <li data-i18n="how.1">دوس «ابدأ محادثة» وهندورلك على حد متاح دلوقتي.</li>
+        <li data-i18n="how.2">أول ما حد ييجي، المحادثة تفتح على طول وتبدأوا تتكلموا.</li>
+        <li data-i18n="how.3">لو حد خرج أو ضغط تخطي، اللي بعده في الطابور بياخد مكانه.</li>
+        <li data-i18n="how.4">الكلام المسيء بيتنقح تلقائي، واللينكات والأرقام مش بتتبعت.</li>
+        <li data-i18n="how.5">أي وقت: «تخطي» لشخص جديد، «إبلاغ» لإنهاء المحادثة وتسجيلها للمراجعة.</li>
+        <li data-i18n="how.6">عايز تكلم صاحبك؟ «اعمل غرفة خاصة» وابعت اللينك — شخصين بس، ومن غير طابور.</li>
       </ol>
-      <p class="hint">مفيش حسابات ولا تخزين للمحادثات. الإبلاغات بس هي اللي بتتسجل.</p>
-      <button class="btn primary" data-close="modal-how">تمام</button>
+      <p class="hint" data-i18n="how.hint">مفيش حسابات ولا تخزين للمحادثات. الإبلاغات بس هي اللي بتتسجل.</p>
+      <button class="btn primary" data-close="modal-how" data-i18n="modal.ok">تمام</button>
     </div>
   </div>
 
   <!-- الإبلاغ -->
   <div class="modal-backdrop" id="modal-report" hidden>
     <div class="modal">
-      <button class="modal-x" data-close="modal-report" aria-label="إغلاق">✕</button>
-      <h3>إبلاغ عن الشخص ده</h3>
-      <p class="hint">الإبلاغ بينهي المحادثة فوراً، وبنسجّل آخر الرسايل للمراجعة.</p>
+      <button class="modal-x" data-close="modal-report" data-i18n-aria="modal.close" aria-label="إغلاق">✕</button>
+      <h3 data-i18n="report.title">إبلاغ عن الشخص ده</h3>
+      <p class="hint" data-i18n="report.hint">الإبلاغ بينهي المحادثة فوراً، وبنسجّل آخر الرسايل للمراجعة.</p>
       <div class="reasons">
-        <label><input type="radio" name="reason" value="رسائل مسيئة أو سباب" checked /> رسائل مسيئة أو سباب</label>
-        <label><input type="radio" name="reason" value="محتوى جنسي" /> محتوى جنسي</label>
-        <label><input type="radio" name="reason" value="إعلانات أو سبام" /> إعلانات أو سبام</label>
-        <label><input type="radio" name="reason" value="تحرش أو تهديد" /> تحرش أو تهديد</label>
-        <label><input type="radio" name="reason" value="سبب تاني" /> سبب تاني</label>
+        <label><input type="radio" name="reason" value="رسائل مسيئة أو سباب" checked /> <span data-i18n="report.r1">رسائل مسيئة أو سباب</span></label>
+        <label><input type="radio" name="reason" value="محتوى جنسي" /> <span data-i18n="report.r2">محتوى جنسي</span></label>
+        <label><input type="radio" name="reason" value="إعلانات أو سبام" /> <span data-i18n="report.r3">إعلانات أو سبام</span></label>
+        <label><input type="radio" name="reason" value="تحرش أو تهديد" /> <span data-i18n="report.r4">تحرش أو تهديد</span></label>
+        <label><input type="radio" name="reason" value="سبب تاني" /> <span data-i18n="report.r5">سبب تاني</span></label>
       </div>
-      <input id="report-note" placeholder="تفاصيل إضافية (اختياري)" maxlength="120" />
+      <input id="report-note" data-i18n-ph="report.notePlaceholder" placeholder="تفاصيل إضافية (اختياري)" maxlength="120" />
       <div class="modal-actions">
-        <button class="btn ghost" data-close="modal-report">إلغاء</button>
-        <button class="btn danger" id="btn-report-confirm">إبلاغ وإنهاء المحادثة</button>
+        <button class="btn ghost" data-close="modal-report" data-i18n="report.cancel">إلغاء</button>
+        <button class="btn danger" id="btn-report-confirm" data-i18n="report.confirm">إبلاغ وإنهاء المحادثة</button>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast" hidden></div>
-  <div class="conn-banner" id="connBanner" hidden>الاتصال قطع… بجرب أرجع تاني</div>
+  <div class="conn-banner" id="connBanner" hidden data-i18n="conn.lost">الاتصال قطع… بجرب أرجع تاني</div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

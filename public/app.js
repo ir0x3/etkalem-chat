@@ -7,6 +7,8 @@
   if (themeParam && /^[a-z]{2,12}$/.test(themeParam)) document.documentElement.dataset.theme = themeParam;
 
   const $ = (id) => document.getElementById(id);
+  const t = (k, v) => (window.I18N ? window.I18N.t(k, v) : k);
+  const num = (n) => (window.I18N ? window.I18N.num(n) : String(n));
 
   const els = {
     screens: {
@@ -44,6 +46,7 @@
     reportConfirm: $('btn-report-confirm'),
     howModal: $('modal-how'),
     themeBtn: $('themeBtn'),
+    langBtn: $('langBtn'),
     themeLabel: $('themeLabel'),
     toast: $('toast'),
     banner: $('connBanner'),
@@ -55,11 +58,11 @@
   };
 
   const T = {
-    searching: 'بندور على حد يسلّف معاك…',
-    searchingAgain: 'بندورلك على حد تاني…',
-    searchingAgainText: 'الشخص اللي كان معاك مشي. ثواني ونجيبلك حد جديد.',
-    privateGone: 'اللينك ده مابقاش شغال — الغرفة اتقفلت أو قعدت فاضية كتير. اعمل غرفة جديدة وابعت اللينك تاني.',
-    privateFull: 'الغرفة دي فيها شخصين خلاص. اعمل غرفة جديدة وابعت اللينك لحد تاني.',
+    get searching() { return t('state.searching'); },
+    get searchingAgain() { return t('state.searchingAgain'); },
+    get searchingAgainText() { return t('state.searchingAgainText'); },
+    get privateGone() { return t('state.privateGone'); },
+    get privateFull() { return t('state.privateFull'); },
   };
 
   let ws = null;
@@ -116,7 +119,7 @@
       if (state === 'chat' || state === 'search') {
         if (state === 'chat') wasChatting = true;
         els.banner.hidden = false;
-        els.banner.textContent = state === 'chat' ? 'الاتصال قطع، بجرب أرجعلك…' : 'بجرب أتصل…';
+        els.banner.textContent = state === 'chat' ? t('conn.lost') : t('conn.trying');
         scheduleReconnect();
       }
     });
@@ -158,7 +161,7 @@
 
   function setOnline(n) {
     onlineCount = n || 0;
-    els.online.textContent = onlineCount.toLocaleString('ar-EG');
+    els.online.textContent = num(onlineCount);
   }
 
   function showToast(text) {
@@ -179,11 +182,11 @@
     if (flags) {
       const words = Boolean(flags.profanity);
       const contact = Boolean(flags.links || flags.phones);
-      if (words && contact) return 'اتنقحت كلمات ممنوعة، واللينكات والأرقام مش مسموحة هنا';
-      if (contact) return 'اللينكات والأرقام مش مسموحة هنا، عشان محدش ياخد رقم حد';
-      if (words) return 'اتنقحت كلمات ممنوعة';
+      if (words && contact) return t('filter.both');
+      if (contact) return t('filter.contact');
+      if (words) return t('filter.words');
     }
-    return filtered ? 'اتنقحت كلمات ممنوعة' : '';
+    return filtered ? t('filter.words') : '';
   }
 
   function addMessage({ text, mine, ts, filtered, flags }) {
@@ -231,6 +234,10 @@
 
   // ---------------------------------------------------------------- رسايل السيرفر
   function handle(m) {
+    if (m && m.key && window.I18N) {
+      const localized = t('sys.' + m.key, { n: num(m.n || 0) });
+      if (localized && localized !== 'sys.' + m.key) m.text = localized;
+    }
     switch (m.t) {
       case 'hello':
         myId = m.id || myId;
@@ -241,16 +248,16 @@
         resumeTried = false;
         els.banner.hidden = true;
         setScreen('chat');
-        addSys('الاتصال رجع تاني، كمّلوا.');
+        addSys(t('sys.resumed'));
         break;
       case 'resume-failed':
         if (wasChatting) {
           wasChatting = false;
           els.banner.hidden = true;
-          els.searchTitle.textContent = 'المحادثة اتقفلت';
-          els.searchText.textContent = 'الطرف التاني مشي أو الغرفة اتقفلت. بندورلك على حد جديد…';
+          els.searchTitle.textContent = t('toast.endedTitle');
+          els.searchText.textContent = t('state.searchingAgainText');
           setScreen('search');
-          showToast('المحادثة اتقفلت، بندورلك على حد جديد.');
+          showToast(t('toast.closed'));
           send({ t: 'join' });
         }
         break;
@@ -259,12 +266,12 @@
         break;
       case 'queued':
         els.searchTitle.textContent = m.again ? T.searchingAgain : T.searching;
-        els.searchText.textContent = m.again ? T.searchingAgainText : 'ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.';
+        els.searchText.textContent = m.again ? T.searchingAgainText : t('search.text');
         setScreen('search');
         break;
       case 'matched':
         els.log.innerHTML = '';
-        els.peerName.textContent = 'شخص مجهول';
+        els.peerName.textContent = t('chat.peerDefault');
         els.peerCountry.hidden = true;
         hideTyping();
         setScreen('chat');
@@ -280,7 +287,7 @@
         if (state === 'chat') showTyping();
         break;
       case 'peer':
-        els.peerName.textContent = m.name || 'شخص مجهول';
+        els.peerName.textContent = m.name || t('chat.peerDefault');
         if (m.country) {
           els.peerCountry.hidden = false;
           els.peerCountry.textContent = m.country;
@@ -293,7 +300,7 @@
         privateLinkUrl = location.origin + (m.link || '/?r=' + m.code);
         els.privateLink.value = privateLinkUrl;
         els.privateBox.hidden = false;
-        els.privateHint.textContent = 'اللينك بيقفل لوحده لو الغرفة فضلت فاضية فترة.';
+        els.privateHint.textContent = t('home.privateHint2');
         setScreen('home');
         els.privateLink.scrollIntoView({ block: 'nearest' });
         break;
@@ -320,7 +327,7 @@
         els.log.innerHTML = '';
         if (m.requeued === false) {
           setScreen('home');
-          showToast(m.text || 'المحادثة اتقفلت.');
+          showToast(m.text || t('sys.ended'));
           break;
         }
         els.searchTitle.textContent = T.searchingAgain;
@@ -330,10 +337,10 @@
         break;
       case 'reported':
         closeModal(els.reportModal);
-        endScreen('تم الإبلاغ', 'شكراً، الإبلاغ اتسجل والمحادثة اتقفلت. البلاغات بتتراجع وبنسد أي حد بيكرر.', false);
+        endScreen(t('toast.reportedTitle'), t('toast.reported'), false);
         break;
       case 'ended':
-        endScreen('المحادثة اتقفلت', m.text || 'المحادثة انتهت.', true);
+        endScreen(t('toast.endedTitle'), m.text || t('toast.endedText'), true);
         break;
       case 'idle':
         setScreen('home');
@@ -342,7 +349,7 @@
         showToast(m.text);
         break;
       case 'error':
-        showToast(m.text || 'حصل خطأ، جرّب تاني.');
+        showToast(m.text || t('toast.error'));
         break;
       default:
         break;
@@ -359,11 +366,11 @@
     sendName();
     if (!send({ t: 'join' })) {
       connect();
-      showToast('بجرب أتصل… جرّب تاني كمان لحظة.');
+      showToast(t('toast.tryAgain'));
       return;
     }
     els.searchTitle.textContent = T.searching;
-    els.searchText.textContent = 'ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.';
+    els.searchText.textContent = t('search.text');
     setScreen('search');
   }
 
@@ -371,7 +378,7 @@
     const text = els.input.value.trim();
     if (!text) return;
     if (!send({ t: 'msg', text })) {
-      showToast('مش متصل بالسيرفر دلوقتي.');
+      showToast(t('toast.offline'));
       return;
     }
     els.input.value = '';
@@ -395,7 +402,7 @@
     sendName();
     if (!send({ t: 'private-create' })) {
       connect();
-      showToast('بجرب أتصل… جرّب تاني كمان لحظة.');
+      showToast(t('toast.tryAgain'));
     }
   });
 
@@ -403,18 +410,18 @@
     const link = els.privateLink.value || privateLinkUrl;
     try {
       await navigator.clipboard.writeText(link);
-      showToast('اللينك اتنسخ ✅');
+      showToast(t('toast.copied'));
     } catch {
       els.privateLink.select();
-      showToast('اضغط مطوّل على اللينك وانسخه.');
+      showToast(t('toast.copyHint'));
     }
   });
 
   els.share.addEventListener('click', async () => {
     const link = els.privateLink.value || privateLinkUrl;
     const data = {
-      title: 'اتكلم — غرفة خاصة',
-      text: 'تعالى نتكلم في الغرفة الخاصة',
+      title: t('share.title'),
+      text: t('share.text'),
       url: link,
     };
     if (navigator.share) {
@@ -425,10 +432,10 @@
     }
     try {
       await navigator.clipboard.writeText(link);
-      showToast('اللينك اتنسخ، ابعته على واتساب أو سيجنال.');
+      showToast(t('toast.copiedShare'));
     } catch {
       els.privateLink.select();
-      showToast('اضغط مطوّل على اللينك وانسخه.');
+      showToast(t('toast.copyHint'));
     }
   });
   els.again.addEventListener('click', join);
@@ -446,7 +453,7 @@
   els.next.addEventListener('click', () => {
     if (!send({ t: 'next' })) return;
     els.searchTitle.textContent = T.searching;
-    els.searchText.textContent = 'ثواني بس. أول ما حد ييجي هنتوصل بيه على طول.';
+    els.searchText.textContent = t('search.text');
     setScreen('search');
   });
 
@@ -485,8 +492,8 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', THEME_COLOR[name] || THEME_COLOR.warm);
     const dark = name === 'neon';
-    els.themeLabel.textContent = dark ? 'فاتح' : 'ليلي';
-    const label = dark ? 'رجّع الوضع الفاتح' : 'حوّل للوضع الليلي';
+    els.themeLabel.textContent = dark ? t('theme.toLight') : t('theme.toDark');
+    const label = dark ? t('theme.ariaToLight') : t('theme.ariaToDark');
     els.themeBtn.setAttribute('aria-label', label);
     els.themeBtn.title = label;
     if (save) {
@@ -494,6 +501,12 @@
         localStorage.setItem('etkalem-theme', name);
       } catch {}
     }
+  }
+
+  if (els.langBtn) {
+    els.langBtn.addEventListener('click', () => {
+      if (window.I18N) window.I18N.toggle();
+    });
   }
 
   els.themeBtn.addEventListener('click', () => {
