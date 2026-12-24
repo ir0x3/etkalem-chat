@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: talkwithme
+    name: talkwithme-chat
     runtime: node
     plan: free
     region: frankfurt

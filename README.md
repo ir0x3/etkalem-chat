@@ -89,7 +89,7 @@ render.yaml      إعداد النشر على Render
 4. الإعدادات: Runtime = Node، Build Command = `npm install`، Start Command = `node server.js`، Plan = Free، Region = Frankfurt (أقرب لمصر).
 5. المتغيرات: `ADMIN_PASSWORD` (باسورد لوحة التحكم) و `IP_SALT` (أي نص عشوائي) و `DATABASE_URL` (رابط Postgres من Neon، فيه `?sslmode=require`).
    لو حابب، حطها في Environment Group واحدة واربطها بالخدمة.
-6. بعد النشر هتاخد رابط زي `https://talkwithme.onrender.com`.
+6. بعد النشر هتاخد رابط زي `https://talkwithme-chat.onrender.com`.
 
 الخطة المجانية بتنام بعد 15 دقيقة من غير ترافيك، وأول حد يدخل بعدها بيستنى حوالي دقيقة لحد ما تصحى.
 طول ما فيه ناس بتتكلم، الاتصال شغال ومش بينام.
