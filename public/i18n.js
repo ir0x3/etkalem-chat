@@ -144,6 +144,51 @@
       'toast.copied': 'اللينك اتنسخ ✅',
       'toast.copyHint': 'اضغط مطوّل على اللينك وانسخه.',
       'toast.copiedShare': 'اللينك اتنسخ، ابعته على واتساب أو سيجنال.',
+      'tp.title': 'شروط الاستخدام',
+      'tp.updated': 'آخر تحديث: ديسمبر ٢٠٢٦',
+      'tp.h1': 'الموقع ده إيه',
+      'tp.p1': 'اتكلم موقع مجاني بيوصّل شخصين مش عارفين بعض في محادثة نصية. الدخول من غير حساب ولا بيانات شخصية.',
+      'tp.h2': 'اللي مسموح',
+      'tp.p2': 'اتكلم في أي حاجة تحبها، بشرط إنك تحترم اللي قدامك. كل واحد مسؤول عن كلامه.',
+      'tp.h3': 'اللي ممنوع',
+      'tp.li1': 'السب والإهانة والتحرش بأي شكل.',
+      'tp.li2': 'التهديد أو التحريض على العنف.',
+      'tp.li3': 'مضايقة حد أو مطاردته أو محاولة معرفة بياناته الشخصية.',
+      'tp.li4': 'نشر روابط أو أرقام تليفونات أو أي بيانات تواصل — الموقع بيشيلها أوتوماتيك.',
+      'tp.li5': 'محتوى جنسي أو أي حاجة مخالفة للقانون.',
+      'tp.li6': 'سبام أو رسايل آلية أو محاولة إغراق الموقع.',
+      'tp.li7': 'أي محاولة للتلاعب بالسيرفر أو تجاوز حدود الاستخدام.',
+      'tp.h4': 'البلاغات والحظر',
+      'tp.p4': 'لو حسّيت إن حد بيتجاوز، اضغط «إبلاغ» والمحادثة بتتقفل في نفس اللحظة وبتتسجل للمراجعة. البلاغات بتتراجع، واللي بيكرر بيتمنع من الدخول. تقدر كمان تعمل غرفة خاصة وتبعت اللينك لحد تعرفه، والغرفة بتقفل لوحدها لو فضلت فاضية فترة.',
+      'tp.h5': 'الخدمة «زي ما هي»',
+      'tp.p5': 'الموقع مجاني وبيتقدم من غير أي ضمانات. ممكن يتوقف مؤقتًا للصيانة أو لأي سبب تقني، وممكن المحادثة تتقطع. إحنا مش مسؤولين عن أي حاجة بتحصل بره الموقع، ولا عن أي محتوى بيقوله المستخدمين.',
+      'tp.h6': 'السن',
+      'tp.p6': 'الموقع للبالغين. لو إنت تحت ١٨ سنة، لازم تستخدمه بموافقة ولي أمرك.',
+      'tp.h7': 'تغييرات',
+      'tp.p7': 'ممكن نحدّث الشروط دي، وآخر تحديث دايمًا مكتوب فوق. الاستمرار في استخدام الموقع معناه إنك موافق على النسخة الحالية.',
+      'pp.title': 'سياسة الخصوصية',
+      'pp.updated': 'آخر تحديث: ديسمبر ٢٠٢٦',
+      'pp.h1': 'مفيش حسابات ولا أسماء',
+      'pp.p1': 'مفيش تسجيل ولا إيميل ولا رقم تليفون ولا صورة. اللي بتكتبه مش مربوط باسمك، واللي بتتكلم معاه مش عارف مين إنت.',
+      'pp.h2': 'بنحتفظ بإيه ولمدة قد إيه',
+      'pp.li1': '<b>نص الرسايل:</b> بيتخزن لمدة <b>٢٤ ساعة</b> وبعدها بيتمسح أوتوماتيك. السبب إننا نراجع لو حد أبلغ عن إساءة.',
+      'pp.li2': '<b>البلاغات:</b> البلاغ نفسه وآخر الرسايل اللي حواليه بيتحفظوا لمدة <b>٧ أيام</b> وبعدها بيتشالوا.',
+      'pp.li3': '<b>الغرف:</b> بيانات بسيطة (متى فتحت، وعدد الرسايل) بدون محتوى، وبتتشال بعد <b>٣٠ يوم</b>.',
+      'pp.li4': '<b>عنوان الشبكة (IP):</b> في الاستخدام العادي بيتخزن <b>مشفّر</b> (hash) ومش بنقدر نرجّعه، وبيتستخدم للحد من السبام. الاستثناء الوحيد: لما بنحظر عنوان، بنحتفظ بالعنوان نفسه عشان الحظر يتنفّذ، وبيتمسح أوتوماتيك أول ما الحظر يخلص.',
+      'pp.li5': '<b>أرقام عامة:</b> عدد الرسايل والزوار في اليوم — أرقام بس، من غير أي محتوى.',
+      'pp.h3': 'مين بيشغّل الموقع',
+      'pp.p3': 'الموقع شغال على استضافة <b>Render</b> وقاعدة بيانات <b>Neon</b>. الشركتين دول بيشغّلوا الخدمة وبيعالجوا البيانات عشان الموقع يشتغل، ومش بيستخدموها في حاجة تانية من عندنا.',
+      'pp.h4': 'مفيش تحليلات ولا إعلانات',
+      'pp.p4': 'مفيش تتبّع، ولا إعلانات، ولا بيع بيانات لحد، ولا مشاركة مع أي طرف تالت غير اللي بيشغّلوا الخدمة.',
+      'pp.h5': 'مين يقدر يشوف البيانات',
+      'pp.p5': 'صاحب الموقع بس، من لوحة تحكم محمية بكلمة سر، وبيقدر يشوف البلاغات وآخر الرسايل المرتبطة بيها عشان يراجع الشكاوى. مفيش حد تاني بيقرأ المحادثات.',
+      'pp.h6': 'حاجات مهمة تعرفها',
+      'pp.p6': 'إحنا مش بنقدر نمنع حد إنه يعمل سكرين شوت للمحادثة من عنده. ولو إنت شاركت لينك غرفة خاصة مع حد، اللي معاه اللينك يقدر يدخل الغرفة طول ما هي مفتوحة.',
+      'pp.h7': 'لو عندك سؤال',
+      'pp.p7': 'تقدر تتواصل معانا من صفحة الموقع، وهنرد على أي سؤال عن الخصوصية.',
+      'pp.home': 'الرئيسية',
+      'pp.terms': 'شروط الاستخدام',
+      'pp.back': 'رجوع للموقع',
       'share.title': 'Talk With Me — غرفة خاصة',
       'share.text': 'تعالى نتكلم في الغرفة الخاصة'
     },
@@ -290,6 +335,51 @@
       'toast.copied': 'Link copied ✅',
       'toast.copyHint': 'Press and hold the link to copy it.',
       'toast.copiedShare': 'Link copied, send it on WhatsApp or Signal.',
+      'tp.title': 'Terms of use',
+      'tp.updated': 'Last updated: December 2026',
+      'tp.h1': 'What this site is',
+      'tp.p1': 'Talk With Me is a free site that puts two people who do not know each other into a text chat. No account and no personal details needed to get in.',
+      'tp.h2': 'What is allowed',
+      'tp.p2': 'Talk about anything you like, as long as you respect the person in front of you. Everyone is responsible for their own words.',
+      'tp.h3': 'What is not allowed',
+      'tp.li1': 'Insults, abuse or harassment of any kind.',
+      'tp.li2': 'Threats or calling for violence.',
+      'tp.li3': 'Bothering someone, following them around, or trying to find out their personal details.',
+      'tp.li4': 'Posting links, phone numbers or any contact details — the site strips them automatically.',
+      'tp.li5': 'Sexual content or anything illegal.',
+      'tp.li6': 'Spam, automated messages, or trying to flood the site.',
+      'tp.li7': 'Any attempt to tamper with the server or get around the usage limits.',
+      'tp.h4': 'Reports and blocking',
+      'tp.p4': 'If someone crosses the line, press "Report": the chat closes on the spot and is logged for review. Reports are reviewed and repeat offenders are blocked. You can also make a private room and send the link to someone you know; the room closes on its own if it sits empty.',
+      'tp.h5': 'The service "as is"',
+      'tp.p5': 'The site is free and comes with no guarantees. It may go down for maintenance or for technical reasons, and a chat may drop. We are not responsible for anything that happens outside the site, or for anything users say.',
+      'tp.h6': 'Age',
+      'tp.p6': 'The site is for adults. If you are under 18, you need a parent or guardian to agree to you using it.',
+      'tp.h7': 'Changes',
+      'tp.p7': 'We may update these terms, and the last update date is always at the top. Carrying on using the site means you accept the current version.',
+      'pp.title': 'Privacy policy',
+      'pp.updated': 'Last updated: December 2026',
+      'pp.h1': 'No accounts, no names',
+      'pp.p1': 'No sign-up, no email, no phone number, no photo. What you write is not tied to your name, and the person you are talking to does not know who you are.',
+      'pp.h2': 'What we keep, and for how long',
+      'pp.li1': '<b>Message text:</b> kept for <b>24 hours</b> and then deleted automatically. The reason is so we can look into it if someone reports abuse.',
+      'pp.li2': '<b>Reports:</b> the report itself and the last messages around it are kept for <b>7 days</b> and then removed.',
+      'pp.li3': '<b>Rooms:</b> simple data (when a room opened, how many messages) with no content, removed after <b>30 days</b>.',
+      'pp.li4': '<b>IP address:</b> in normal use it is stored <b>hashed</b> and we cannot turn it back into an address; it is used to limit spam. The one exception is when we block an address: we keep the address itself so the block works, and it is deleted automatically when the block ends.',
+      'pp.li5': '<b>General numbers:</b> message and visitor counts per day — numbers only, no content.',
+      'pp.h3': 'Who runs the site',
+      'pp.p3': 'The site runs on <b>Render</b> for hosting and <b>Neon</b> for the database. Those two companies run the service and process the data so the site works, and do not use it for anything else on our behalf.',
+      'pp.h4': 'No analytics, no ads',
+      'pp.p4': 'No tracking, no ads, no selling data to anyone, and no sharing with any third party other than the companies running the service.',
+      'pp.h5': 'Who can see the data',
+      'pp.p5': 'The site owner only, through a password-protected dashboard, and only to review reports and the last messages attached to them. Nobody else reads conversations.',
+      'pp.h6': 'Things worth knowing',
+      'pp.p6': 'We cannot stop someone taking a screenshot of a chat on their own device. And if you share a private room link, whoever has the link can join that room while it is open.',
+      'pp.h7': 'If you have a question',
+      'pp.p7': 'You can get in touch through the site, and we will answer any question about privacy.',
+      'pp.home': 'Home',
+      'pp.terms': 'Terms of use',
+      'pp.back': 'Back to the site',
       'share.title': 'Talk With Me — private room',
       'share.text': "Come talk to me in the private room"
     }
@@ -336,6 +426,10 @@
       el = text[i];
       el.textContent = t(el.getAttribute('data-i18n'));
     }
+    var html = root.querySelectorAll('[data-i18n-html]');
+    for (i = 0; i < html.length; i++) {
+      html[i].innerHTML = t(html[i].getAttribute('data-i18n-html'));
+    }
     var ph = root.querySelectorAll('[data-i18n-ph]');
     for (i = 0; i < ph.length; i++) {
       ph[i].setAttribute('placeholder', t(ph[i].getAttribute('data-i18n-ph')));
@@ -368,7 +462,7 @@
 
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  if (lang === 'en') {
+  if (lang === 'en' && document.getElementById('screen-home')) {
     document.title = 'Talk With Me | Anonymous random chat';
   }
   function boot() {
