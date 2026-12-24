@@ -781,11 +781,14 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 function serveStatic(req, res) {
   let pathname = decodeURIComponent((req.url || '/').split('?')[0]);
   if (pathname === '/') pathname = '/index.html';
+  if (pathname === '/privacy' || pathname === '/privacy/') pathname = '/privacy.html';
+  if (pathname === '/terms' || pathname === '/terms/') pathname = '/terms.html';
   const filePath = path.join(PUBLIC_DIR, path.normalize(pathname).replace(/^(\.\.[/\\])+/, ''));
   if (!filePath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403).end('forbidden');

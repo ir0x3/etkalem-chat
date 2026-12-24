@@ -136,6 +136,7 @@
   // ---------------------------------------------------------------- شاشات
   function setScreen(name) {
     state = name;
+    document.body.classList.toggle('chatting', name === 'chat');
     for (const [key, el] of Object.entries(els.screens)) el.hidden = key !== name;
     if (name === 'chat') setTimeout(() => els.input.focus(), 60);
   }
@@ -432,8 +433,12 @@
     return document.documentElement.dataset.theme === 'neon' ? 'neon' : 'warm';
   }
 
+  const THEME_COLOR = { warm: '#f7f1e6', neon: '#090b16' };
+
   function applyTheme(name, save) {
     document.documentElement.dataset.theme = name;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLOR[name] || THEME_COLOR.warm);
     const dark = name === 'neon';
     els.themeLabel.textContent = dark ? 'فاتح' : 'ليلي';
     const label = dark ? 'رجّع الوضع الفاتح' : 'حوّل للوضع الليلي';

@@ -47,7 +47,7 @@
 
 * { box-sizing: border-box; }
 
-html, body { height: 100%; }
+html, body { min-height: 100%; }
 
 body {
   margin: 0;
@@ -63,11 +63,16 @@ body {
 
 .app {
   max-width: 760px;
-  height: 100dvh;
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 0 16px calc(10px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
+}
+
+/* في المحادثة بس بنثبّت الارتفاع عشان سجل الرسايل يفضل هو اللي بيسكرول */
+body.chatting .app {
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -146,7 +151,6 @@ html[data-theme="neon"] .theme-btn { color: var(--accent-2); border-color: var(-
 .screen {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   animation: fade 0.22s ease;
@@ -353,6 +357,7 @@ h3 { margin: 0 0 6px; font-size: 18px; }
 }
 .icon-btn:hover { color: var(--danger); border-color: rgba(255, 122, 144, 0.4); }
 
+.screen.chat { min-height: 0; }
 .log {
   flex: 1 1 auto;
   min-height: 0;
@@ -791,3 +796,8 @@ html[data-theme="sand"] .online-pill b { color: #f6d489; }
 .linkish.inline { display: inline; padding: 0; font-size: inherit; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; font-family: inherit; }
 .privacy-list { text-align: start; line-height: 1.9; padding-inline-start: 18px; margin: 8px 0 14px; }
 .privacy-list li { margin-bottom: 8px; font-size: 0.9rem; }
+
+/* ---------- لينكات الفوتر ---------- */
+.foot { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; }
+.foot-links a { color: var(--muted-2); text-decoration: none; }
+.foot-links a:hover { color: var(--accent-2); text-decoration: underline; }
