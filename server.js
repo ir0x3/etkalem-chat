@@ -43,7 +43,17 @@ const clients = new Set();
 let queue = []; // الناس اللي بتدور على حد
 const rooms = new Map(); // roomId -> room
 const privateRooms = new Map(); // code -> room (الغرف اللي بتتفتح بلينك)
-const pendingResume = new Map(); // clientId قديم -> { room, side, timer, name, geo }
+const resumeIndex = new Map(); // clientId -> { room, side, at } — بيفضل صالح طول ما الغرفة مفتوحة
+
+function indexRoom(room) {
+  if (room.a) resumeIndex.set(room.a.id, { room, side: 'a', at: Date.now() });
+  if (room.b) resumeIndex.set(room.b.id, { room, side: 'b', at: Date.now() });
+}
+
+function clearRoomIndex(room) {
+  if (room.a) resumeIndex.delete(room.a.id);
+  if (room.b) resumeIndex.delete(room.b.id);
+}
 let roomSeq = 0;
 let msgSeq = 0;
 const perIp = new Map(); // ip -> { open, recent: [ts] }
@@ -369,6 +379,7 @@ function openRoom(a, b) {
       text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «تخطي» أو «إبلاغ».',
     });
   }
+  indexRoom(room);
   console.log(`[pair] ${room.id} ${a.id} <-> ${b.id} (online ${clients.size})`);
 }
 
@@ -441,6 +452,7 @@ function joinPrivateRoom(c, rawCode) {
   for (const p of [room.a, room.b]) {
     if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «إبلاغ».' });
   }
+  indexRoom(room);
   console.log(`[private] join ${room.id} code=${code}`);
 }
 
@@ -459,6 +471,7 @@ function leavePrivateRoom(c) {
   if (!room.a && !room.b) {
     room.emptySince = Date.now();
     rooms.delete(room.id);
+    clearRoomIndex(room);
     db.endRoom(room);
   }
   return { room, other };
@@ -476,6 +489,7 @@ function closePrivateRoom(room, text) {
   room.emptySince = Date.now();
   rooms.delete(room.id);
   privateRooms.delete(room.code);
+  clearRoomIndex(room);
   db.endRoom(room);
 }
 
@@ -485,6 +499,7 @@ function leaveRoom(c) {
   if (room.private) return leavePrivateRoom(c);
   const other = room.a === c ? room.b : room.a;
   rooms.delete(room.id);
+  clearRoomIndex(room);
   db.endRoom(room);
   room.a.room = null;
   room.b.room = null;
@@ -551,20 +566,28 @@ function handleLeave(c) {
 }
 
 function resumeSession(c, oldId) {
-  const entry = pendingResume.get(String(oldId || ''));
-  if (!entry) return send(c, { t: 'resume-failed' });
-  const { room, side, timer } = entry;
-  clearTimeout(timer);
-  pendingResume.delete(String(oldId));
-  if (!rooms.has(room.id)) return send(c, { t: 'resume-failed' });
-  const other = side === 'a' ? room.b : room.a;
+  const entry = resumeIndex.get(String(oldId || ''));
+  if (!entry || !rooms.has(entry.room.id)) return send(c, { t: 'resume-failed' });
+  const room = entry.room;
+  const side = entry.side;
+  const old = room[side];
+  if (old && old !== c) {
+    old.room = null;
+    old.state = 'idle';
+    try {
+      old.conn.close(1001, 'resumed');
+    } catch {}
+  }
   room[side] = c;
   c.room = room;
   c.state = 'chat';
-  c.displayName = entry.name || c.displayName;
-  if (entry.geo) c.geo = entry.geo;
+  if (old && old.displayName) c.displayName = old.displayName;
+  if (old && old.geo) c.geo = old.geo;
+  resumeIndex.delete(String(oldId));
+  resumeIndex.set(c.id, { room, side, at: Date.now() });
   if (side === 'a') room.aHash = room.aHash || hashIp(c.ip);
   else room.bHash = room.bHash || hashIp(c.ip);
+  const other = side === 'a' ? room.b : room.a;
   send(c, { t: 'resumed', room: room.id });
   if (other && !other.conn.closed) {
     send(other, { t: 'sys', text: 'الاتصال رجع تاني، كمّلوا.' });
@@ -581,7 +604,6 @@ function handleDisconnect(c) {
     const side = roomNow.a === c ? 'a' : 'b';
     const entry = { room: roomNow, side, name: c.displayName, geo: c.geo };
     entry.timer = setTimeout(() => {
-      pendingResume.delete(c.id);
       const other = side === 'a' ? roomNow.b : roomNow.a;
       if (roomNow[side] !== c) return;
       roomNow[side] = null;
@@ -590,10 +612,10 @@ function handleDisconnect(c) {
         requeue(other, { front: true });
       }
       rooms.delete(roomNow.id);
+      clearRoomIndex(roomNow);
       db.endRoom(roomNow);
     }, LIMITS.resumeGraceMs);
     entry.timer.unref?.();
-    pendingResume.set(c.id, entry);
     return;
   }
   if (c.state === 'queued') {
