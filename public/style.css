@@ -801,3 +801,19 @@ html[data-theme="sand"] .online-pill b { color: #f6d489; }
 .foot { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; }
 .foot-links a { color: var(--muted-2); text-decoration: none; }
 .foot-links a:hover { color: var(--accent-2); text-decoration: underline; }
+
+/* ---------- خانة الاسم ---------- */
+.name-field {
+  display: flex; flex-direction: column; gap: 6px;
+  width: min(340px, 100%); margin: 4px auto 2px; text-align: start;
+}
+.name-field span { font-size: 0.78rem; color: var(--muted-2); }
+.name-field input {
+  width: 100%; padding: 11px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--text); font-family: inherit; font-size: 0.95rem;
+}
+.name-field input:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+
+/* ---------- الدولة في الهيدر ---------- */
+.peer-country { display: block; margin-top: 2px; color: var(--muted-2); font-size: 0.72rem; }

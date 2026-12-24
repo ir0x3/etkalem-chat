@@ -17,6 +17,9 @@
     },
     online: $('onlineCount'),
     start: $('btn-start'),
+    nameInput: $('nameInput'),
+    peerName: $('peerName'),
+    peerCountry: $('peerCountry'),
     privateBtn: $('btn-private'),
     privateBox: $('privateBox'),
     privateLink: $('privateLink'),
@@ -238,6 +241,8 @@
         break;
       case 'matched':
         els.log.innerHTML = '';
+        els.peerName.textContent = 'شخص مجهول';
+        els.peerCountry.hidden = true;
         hideTyping();
         setScreen('chat');
         break;
@@ -250,6 +255,16 @@
         break;
       case 'typing':
         if (state === 'chat') showTyping();
+        break;
+      case 'peer':
+        els.peerName.textContent = m.name || 'شخص مجهول';
+        if (m.country) {
+          els.peerCountry.hidden = false;
+          els.peerCountry.textContent = (m.flag ? m.flag + ' ' : '') + m.country;
+        } else {
+          els.peerCountry.hidden = true;
+          els.peerCountry.textContent = '';
+        }
         break;
       case 'private-created':
         privateLinkUrl = location.origin + (m.link || '/?r=' + m.code);
@@ -312,7 +327,13 @@
   }
 
   // ---------------------------------------------------------------- أزرار
+  function sendName() {
+    const value = (els.nameInput.value || '').trim();
+    if (value) send({ t: 'name', name: value });
+  }
+
   function join() {
+    sendName();
     if (!send({ t: 'join' })) {
       connect();
       showToast('بجرب أتصل… جرّب تاني كمان لحظة.');
@@ -348,6 +369,7 @@
   });
 
   els.privateBtn.addEventListener('click', () => {
+    sendName();
     if (!send({ t: 'private-create' })) {
       connect();
       showToast('بجرب أتصل… جرّب تاني كمان لحظة.');

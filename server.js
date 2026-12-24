@@ -18,6 +18,8 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
 const REPORTS_FILE = path.join(DATA_DIR, 'reports.jsonl');
 const IP_SALT = process.env.IP_SALT || 'etkalem-local-salt';
+const GEO_URL = process.env.GEO_URL || 'https://ipwho.is/';
+const NAME_MAX = 20;
 
 const LIMITS = {
   maxOpenPerIp: 10,
@@ -140,6 +142,69 @@ function ipOf(req) {
   return String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
 }
 
+// ---------------------------------------------------------------------------
+// الدولة: بتتحدد من عنوان الاتصال على السيرفر (مش من المتصفح، ومفيش أي طلب من عند الزائر)
+// ---------------------------------------------------------------------------
+const geoCache = new Map(); // ip -> { value, at }
+
+function isPrivateIp(ip) {
+  if (!ip) return true;
+  if (ip === '::1' || ip === 'localhost') return true;
+  if (/^10\./.test(ip) || /^192\.168\./.test(ip) || /^127\./.test(ip)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) return true;
+  if (/^169\.254\./.test(ip)) return true;
+  if (/^f[cd]/i.test(ip) || /^fe80/i.test(ip)) return true;
+  return false;
+}
+
+function flagOf(code) {
+  if (!code || !/^[A-Za-z]{2}$/.test(code)) return '';
+  return String.fromCodePoint(...code.toUpperCase().split('').map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+}
+
+function countryNameAr(code) {
+  try {
+    const name = new Intl.DisplayNames(['ar'], { type: 'region' }).of(code.toUpperCase());
+    return name && name !== code ? name : '';
+  } catch {
+    return '';
+  }
+}
+
+async function lookupCountry(ip) {
+  if (isPrivateIp(ip)) return null;
+  const hit = geoCache.get(ip);
+  if (hit && Date.now() - hit.at < 24 * 60 * 60 * 1000) return hit.value;
+  let value = null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const url = GEO_URL + encodeURIComponent(ip) + '?fields=success,country_code';
+    const res = await fetch(url, { signal: ctrl.signal, headers: { accept: 'application/json' } });
+    clearTimeout(timer);
+    if (res.ok) {
+      const j = await res.json();
+      const code = j && j.success !== false && typeof j.country_code === 'string' ? j.country_code : '';
+      const nameAr = code ? countryNameAr(code) : '';
+      if (code && nameAr) value = { code: code.toUpperCase(), flag: flagOf(code), nameAr };
+    }
+  } catch {
+    value = null;
+  }
+  geoCache.set(ip, { value, at: Date.now() });
+  if (geoCache.size > 5000) geoCache.clear();
+  return value;
+}
+
+// اسم اختياري: بنمرره على نفس فلتر الكلام، ولو فيه لينك أو رقم بنرفضه
+function cleanDisplayName(raw) {
+  const text = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+  if (!text) return null;
+  const { text: cleaned, flags } = clean(text, { profanity: filterOn });
+  if (!cleaned || flags.links || flags.phones) return null;
+  return cleaned.slice(0, NAME_MAX);
+}
+
 function isLoopback(ip) {
   return ip === '::1' || ip === '127.0.0.1' || ip === 'localhost';
 }
@@ -176,6 +241,8 @@ function makeClient(conn, ip) {
     id: 'u' + crypto.randomBytes(4).toString('hex'),
     conn,
     ip,
+    displayName: null,
+    geo: null,
     state: 'idle', // idle | queued | chat
     room: null,
     queuedAt: 0,
@@ -260,6 +327,20 @@ function tryPair() {
   }
 }
 
+function peerInfo(c) {
+  if (!c) return { name: null, country: null, flag: null };
+  return {
+    name: c.displayName || null,
+    country: c.geo ? c.geo.nameAr : null,
+    flag: c.geo ? c.geo.flag : null,
+  };
+}
+
+function sendPeerInfo(c, other) {
+  if (!c || !other) return;
+  send(c, { t: 'peer', ...peerInfo(other) });
+}
+
 function openRoom(a, b) {
   const room = { id: 'r' + ++roomSeq, a, b, startedAt: Date.now(), log: [] };
   room.aHash = hashIp(a.ip);
@@ -278,6 +359,7 @@ function openRoom(a, b) {
     me.lastPartnerAt = Date.now();
     me.warnings = 0;
     send(me, { t: 'matched', room: room.id, partner: shortId(other.id) });
+    sendPeerInfo(me, other);
   }
   for (const c of [a, b]) {
     send(c, {
@@ -352,6 +434,7 @@ function joinPrivateRoom(c, rawCode) {
     p.room = room;
     p.state = 'chat';
     send(p, { t: 'private-joined', code: room.code, room: room.id });
+    sendPeerInfo(p, p === room.a ? room.b : room.a);
   }
   for (const p of [room.a, room.b]) {
     if (p) send(p, { t: 'sys', text: 'اتوصلت بشخص جديد. خليك محترم، ولو مش مرتاح اضغط «إبلاغ».' });
@@ -564,6 +647,11 @@ function handleReport(c, reason) {
 function onPayload(c, payload) {
   if (!payload || typeof payload !== 'object') return;
   const type = String(payload.t || '');
+
+  if (type === 'name') {
+    c.displayName = cleanDisplayName(payload.name);
+    return send(c, { t: 'name', name: c.displayName });
+  }
 
   if (type === 'join') return join(c);
 
@@ -845,6 +933,15 @@ attach(server, (conn, req) => {
   db.addVisitor(hashIp(ip));
   console.log(`[open] ${c.id} ip=${hashIp(ip)} online=${clients.size}`);
   send(c, { t: 'hello', id: c.id, online: onlineCount() });
+  lookupCountry(ip).then((geo) => {
+    c.geo = geo;
+    const room = c.room;
+    if (room && !c.conn.closed) {
+      const other = room.a === c ? room.b : room.a;
+      if (other && !other.conn.closed) sendPeerInfo(other, c);
+      sendPeerInfo(c, other);
+    }
+  });
   broadcastOnline();
 
   conn.on('message', (raw) => {
