@@ -87,9 +87,145 @@
     return proto + location.host + '/ws';
   }
 
+  // ---------------------------------------------------------------- النقل
+  // بنجرب WebSocket الأول. لو الشبكة منعته (شائع على بيانات الموبايل في مصر)
+  // بننزل تلقائي على SSE للاستقبال و POST للإرسال، وبنفتكر الاختيار.
+  const forcedSse = new URLSearchParams(location.search).get('transport') === 'sse';
+  let useSse = forcedSse;
+  try {
+    if (!useSse && localStorage.getItem('twm-transport') === 'sse') useSse = true;
+  } catch {}
+  let sseSid = '';
+  try {
+    sseSid = localStorage.getItem('twm-sid') || '';
+  } catch {}
+  if (!sseSid) {
+    sseSid = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 's' + Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '');
+    try {
+      localStorage.setItem('twm-sid', sseSid);
+    } catch {}
+  }
+
+  function makeShim() {
+    const listeners = { open: [], message: [], close: [], error: [] };
+    return {
+      readyState: 0,
+      addEventListener(type, fn) {
+        (listeners[type] || (listeners[type] = [])).push(fn);
+      },
+      emit(type, ev) {
+        for (const fn of listeners[type] || []) {
+          try {
+            fn(ev || {});
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      },
+      send() {
+        return false;
+      },
+      close() {},
+    };
+  }
+
+  function sseTransport() {
+    const shim = makeShim();
+    let es = null;
+    let opened = false;
+    const open = () => {
+      es = new EventSource('/api/live?sid=' + encodeURIComponent(sseSid));
+      es.addEventListener('open', () => {
+        opened = true;
+        shim.readyState = 1;
+        shim.emit('open');
+      });
+      es.addEventListener('message', (ev) => shim.emit('message', { data: ev.data }));
+      es.addEventListener('error', () => {
+        // EventSource بيعيد المحاولة لوحده طالما readyState = CONNECTING
+        if (es && es.readyState === 2) {
+          shim.readyState = 3;
+          shim.emit('close');
+        } else if (!opened) {
+          shim.readyState = 3;
+          shim.emit('close');
+        }
+      });
+    };
+    open();
+    shim.send = (str) => {
+      fetch('/api/say?sid=' + encodeURIComponent(sseSid), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: str,
+        keepalive: true,
+      }).catch(() => {});
+      return true;
+    };
+    shim.close = () => {
+      shim.readyState = 3;
+      if (es) es.close();
+    };
+    return shim;
+  }
+
+  function wsTransport() {
+    const shim = makeShim();
+    let socket;
+    try {
+      socket = new WebSocket(wsUrl());
+    } catch {
+      useSse = true;
+      return sseTransport();
+    }
+    shim.readyState = 0;
+    socket.addEventListener('open', () => {
+      clearTimeout(watchdog);
+      shim.readyState = 1;
+      shim.emit('open');
+    });
+    socket.addEventListener('message', (ev) => shim.emit('message', ev));
+    socket.addEventListener('close', () => {
+      shim.readyState = 3;
+      shim.emit('close');
+    });
+    socket.addEventListener('error', () => shim.emit('error'));
+    // لو الترقية اتعطلت أو اتأخرت، بنحوّل على SSE بدل ما نفضل ندور في نفس الحلقة
+    const watchdog = setTimeout(() => {
+      if (shim.readyState !== 1) {
+        useSse = true;
+        try {
+          localStorage.setItem('twm-transport', 'sse');
+        } catch {}
+        try {
+          socket.close();
+        } catch {}
+        shim.readyState = 3;
+        shim.emit('close');
+      }
+    }, 4000);
+    shim.send = (str) => {
+      if (shim.readyState !== 1) return false;
+      try {
+        socket.send(str);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    shim.close = () => {
+      clearTimeout(watchdog);
+      shim.readyState = 3;
+      try {
+        socket.close();
+      } catch {}
+    };
+    return shim;
+  }
+
   function connect() {
-    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-    ws = new WebSocket(wsUrl());
+    if (ws && (ws.readyState === 1 || ws.readyState === 0)) return;
+    ws = useSse ? sseTransport() : wsTransport();
 
     ws.addEventListener('open', () => {
       retry = 0;
@@ -140,7 +276,7 @@
   }
 
   function send(obj) {
-    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    if (!ws || ws.readyState !== 1) return false;
     ws.send(JSON.stringify(obj));
     return true;
   }

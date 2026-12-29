@@ -983,6 +983,14 @@ const server = http.createServer((req, res) => {
     admin.handle(req, res);
     return;
   }
+  if (url === '/api/live') {
+    handleSse(req, res);
+    return;
+  }
+  if (url === '/api/say') {
+    handleSay(req, res);
+    return;
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405).end('method not allowed');
     return;
@@ -990,7 +998,7 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res);
 });
 
-attach(server, (conn, req) => {
+function handleConnection(conn, req) {
   const ip = ipOf(req);
   if (!allowConnection(ip)) {
     conn.send({ t: 'error', text: 'في محاولات كتير من الشبكة دي. جرّب تاني بعد شوية.', key: 'tooMany' });
@@ -1037,7 +1045,136 @@ attach(server, (conn, req) => {
     broadcastOnline();
     console.log(`[close] ${c.id} online=${clients.size}`);
   });
-});
+}
+
+attach(server, (conn, req) => handleConnection(conn, req));
+
+// ---------------------------------------------------------------- النقل البديل
+// بعض شبكات الموبايل بتقطع ترقية WebSocket، فبنديهم طريق تاني:
+// استقبال بـ Server-Sent Events وإرسال بـ POST، وبنفس منطق الغرف والطابور.
+const sseClients = new Map(); // sid -> { conn, res, lastSeen }
+
+function sseConn(sid) {
+  const conn = {
+    closed: false,
+    res: null,
+    handlers: { message: [], close: [] },
+    sid,
+    send(obj) {
+      if (conn.closed) return;
+      if (!conn.res) return; // مفيش قناة مفتوحة دلوقتي، الرسالة بتضيع زي أي سوكيت مقفول
+      try {
+        conn.res.write('data: ' + JSON.stringify(obj) + '\n\n');
+      } catch {
+        conn.drop();
+      }
+    },
+    close() {
+      conn.drop();
+    },
+    drop() {
+      if (conn.closed) return;
+      conn.closed = true;
+      const rec = sseClients.get(sid);
+      if (rec) sseClients.delete(sid);
+      if (conn.res) {
+        try {
+          conn.res.end();
+        } catch {}
+        conn.res = null;
+      }
+      for (const fn of conn.handlers.close) {
+        try {
+          fn();
+        } catch {}
+      }
+    },
+    on(evt, fn) {
+      if (conn.handlers[evt]) conn.handlers[evt].push(fn);
+    },
+    emitMessage(raw) {
+      for (const fn of conn.handlers.message) {
+        try {
+          fn(raw);
+        } catch {}
+      }
+    },
+  };
+  return conn;
+}
+
+function handleSse(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const sid = String(url.searchParams.get('sid') || '').slice(0, 64);
+  if (!sid) {
+    res.writeHead(400, { 'content-type': 'text/plain' }).end('missing sid');
+    return;
+  }
+  res.writeHead(200, {
+    'content-type': 'text/event-stream; charset=utf-8',
+    'cache-control': 'no-cache, no-transform',
+    connection: 'keep-alive',
+    'x-accel-buffering': 'no',
+  });
+  res.write(': ok\n\n');
+
+  const existing = sseClients.get(sid);
+  if (existing && !existing.conn.closed) {
+    // نفس الجلسة رجعت: بنعيد توصيل القناة من غير ما نعمل عميل جديد
+    existing.res = res;
+    existing.lastSeen = Date.now();
+    return;
+  }
+
+  const conn = sseConn(sid);
+  conn.res = res;
+  sseClients.set(sid, { conn, res, lastSeen: Date.now() });
+  req.on('close', () => {
+    const rec = sseClients.get(sid);
+    if (rec && rec.conn === conn) {
+      rec.res = null;
+      rec.lastSeen = Date.now();
+    }
+  });
+  handleConnection(conn, req);
+}
+
+function handleSay(req, res) {
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'content-type': 'text/plain' }).end('method not allowed');
+    return;
+  }
+  const url = new URL(req.url, 'http://localhost');
+  const sid = String(url.searchParams.get('sid') || '').slice(0, 64);
+  const rec = sseClients.get(sid);
+  let body = '';
+  req.on('data', (chunk) => {
+    body += chunk;
+    if (body.length > 8192) req.destroy();
+  });
+  req.on('end', () => {
+    res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
+    if (!rec || rec.conn.closed) return;
+    rec.lastSeen = Date.now();
+    rec.conn.emitMessage(body);
+  });
+}
+
+// نبضة كل ١٥ ثانية عشان الوسط ميقفلش القناة، وتنضيف الجلسات اللي صاحبها مشي
+setInterval(() => {
+  const now = Date.now();
+  for (const [sid, rec] of sseClients) {
+    if (!rec.res) {
+      if (now - rec.lastSeen > 25000) rec.conn.drop();
+      continue;
+    }
+    try {
+      rec.res.write(': ping\n\n');
+    } catch {
+      rec.conn.drop();
+    }
+  }
+}, 15000).unref?.();
 
 setInterval(tryPair, 1500).unref?.();
 
