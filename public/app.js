@@ -230,6 +230,7 @@
     ws.addEventListener('open', () => {
       retry = 0;
       els.banner.hidden = true;
+      flushOutbox();
       if (pendingPrivate) {
         send({ t: 'private-join', code: pendingPrivate });
         pendingPrivate = '';
@@ -275,10 +276,24 @@
     }, wait);
   }
 
+  // لو الزائر دوس قبل ما الاتصال يفتح، الرسالة بتستنى في الطابور وتتبعت أول ما يفتح
+  const outbox = [];
+
   function send(obj) {
-    if (!ws || ws.readyState !== 1) return false;
-    ws.send(JSON.stringify(obj));
+    const line = JSON.stringify(obj);
+    if (ws && ws.readyState === 1) {
+      ws.send(line);
+      return true;
+    }
+    if (outbox.length < 20) outbox.push(line);
+    connect();
     return true;
+  }
+
+  function flushOutbox() {
+    while (outbox.length && ws && ws.readyState === 1) {
+      ws.send(outbox.shift());
+    }
   }
 
   // ---------------------------------------------------------------- شاشات
