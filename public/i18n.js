@@ -109,6 +109,9 @@
       'state.searching': 'بندور على حد يسلّف معاك…',
       'state.searchingAgain': 'بندورلك على حد تاني…',
       'state.searchingAgainText': 'الشخص اللي كان معاك مشي. ثواني ونجيبلك حد جديد.',
+      'state.waiting': 'لسه بندور… {n} ثانية',
+      'state.noOne': 'مفيش حد متاح غيرك دلوقتي. سيب الصفحة مفتوحة وهنجيبلك حد أول ما ييجي، أو ابعت لينك غرفة خاصة لحد تعرفه.',
+      'state.privateNow': 'اعمل غرفة خاصة دلوقتي',
       'state.privateGone': 'اللينك ده مابقاش شغال — الغرفة اتقفلت أو قعدت فاضية كتير. اعمل غرفة جديدة وابعت اللينك تاني.',
       'state.privateFull': 'الغرفة دي فيها شخصين خلاص. اعمل غرفة جديدة وابعت اللينك لحد تاني.',
 
@@ -300,6 +303,9 @@
       'state.searching': 'Looking for someone to talk to…',
       'state.searchingAgain': 'Finding you someone else…',
       'state.searchingAgainText': 'The person you were with left. Give us a second and we will find you someone new.',
+      'state.waiting': 'Still looking… {n}s',
+      'state.noOne': 'Nobody else is free right now. Leave this page open and we will connect you the moment someone arrives, or send a private room link to someone you know.',
+      'state.privateNow': 'Make a private room now',
       'state.privateGone': 'This link no longer works — the room was closed or sat empty too long. Make a new room and send the link again.',
       'state.privateFull': 'That room already has two people. Make a new room and send the link to someone else.',
 

@@ -52,6 +52,8 @@
     banner: $('connBanner'),
     searchTitle: $('searchTitle'),
     searchText: $('searchText'),
+    searchWait: $('searchWait'),
+    privateNow: $('btn-private-now'),
     endedIcon: $('endedIcon'),
     endedTitle: $('endedTitle'),
     endedText: $('endedText'),
@@ -146,6 +148,7 @@
   // ---------------------------------------------------------------- شاشات
   function setScreen(name) {
     state = name;
+    if (name !== 'search') stopWait();
     document.body.classList.toggle('chatting', name === 'chat');
     for (const [key, el] of Object.entries(els.screens)) el.hidden = key !== name;
     if (name === 'chat') setTimeout(() => els.input.focus(), 60);
@@ -162,6 +165,38 @@
   function setOnline(n) {
     onlineCount = n || 0;
     els.online.textContent = num(onlineCount);
+  }
+
+  // الانتظار في الطابور: بنطمن الزائر إن الصفحة شغالة، وبنقوله بصراحة لو مفيش حد متاح
+  let waitTimer = null;
+  let waitStart = 0;
+
+  function startWait() {
+    stopWait();
+    waitStart = Date.now();
+    if (els.searchWait) {
+      els.searchWait.hidden = false;
+      els.searchWait.textContent = t('state.waiting', { n: 0 });
+    }
+    if (els.privateNow) els.privateNow.hidden = true;
+    waitTimer = setInterval(() => {
+      const secs = Math.round((Date.now() - waitStart) / 1000);
+      if (els.searchWait) els.searchWait.textContent = t('state.waiting', { n: secs });
+      if (secs >= 20) {
+        if (els.searchWait) els.searchWait.textContent = t('state.noOne');
+        if (els.privateNow) els.privateNow.hidden = false;
+      }
+    }, 1000);
+  }
+
+  function stopWait() {
+    if (waitTimer) clearInterval(waitTimer);
+    waitTimer = null;
+    if (els.searchWait) {
+      els.searchWait.hidden = true;
+      els.searchWait.textContent = '';
+    }
+    if (els.privateNow) els.privateNow.hidden = true;
   }
 
   function showToast(text) {
@@ -280,11 +315,13 @@
         setOnline(m.n);
         break;
       case 'queued':
+        startWait();
         els.searchTitle.textContent = m.again ? T.searchingAgain : T.searching;
         els.searchText.textContent = m.again ? T.searchingAgainText : t('search.text');
         setScreen('search');
         break;
       case 'matched':
+        stopWait();
         els.log.innerHTML = '';
         els.peerName.textContent = t('chat.peerDefault');
         els.peerCountry.hidden = true;
@@ -421,6 +458,16 @@
       showToast(t('toast.tryAgain'));
     }
   });
+
+  if (els.privateNow) {
+    els.privateNow.addEventListener('click', () => {
+      sendName();
+      if (!send({ t: 'private-create' })) {
+        connect();
+        showToast(t('toast.tryAgain'));
+      }
+    });
+  }
 
   els.copy.addEventListener('click', async () => {
     const link = els.privateLink.value || privateLinkUrl;
