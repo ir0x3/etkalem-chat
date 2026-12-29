@@ -95,14 +95,15 @@
   try {
     if (!useSse && localStorage.getItem('twm-transport') === 'sse') useSse = true;
   } catch {}
+  // الجلسة لكل تاب لوحده (sessionStorage) عشان تابين في نفس المتصفح يبقوا شخصين
   let sseSid = '';
   try {
-    sseSid = localStorage.getItem('twm-sid') || '';
+    sseSid = sessionStorage.getItem('twm-sid') || '';
   } catch {}
   if (!sseSid) {
     sseSid = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 's' + Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '');
     try {
-      localStorage.setItem('twm-sid', sseSid);
+      sessionStorage.setItem('twm-sid', sseSid);
     } catch {}
   }
 
