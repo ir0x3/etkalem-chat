@@ -82,9 +82,15 @@
   let privateLinkUrl = '';
 
   // ---------------------------------------------------------------- اتصال
+  // الصفحة الثابتة ممكن تكون مستضافة على CDN، والسيرفر على Render
+  const CHAT_SERVER = (function () {
+    if (window.CHAT_SERVER) return String(window.CHAT_SERVER).replace(/\/$/, '');
+    return /(^|\.)onrender\.com$/.test(location.hostname) ? '' : 'https://talkwithme-chat.onrender.com';
+  })();
+
   function wsUrl() {
-    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-    return proto + location.host + '/ws';
+    const base = CHAT_SERVER || (location.protocol === 'https:' ? 'wss://' + location.host : 'ws://' + location.host);
+    return base.replace(/^http/, 'ws') + '/ws';
   }
 
   // ---------------------------------------------------------------- النقل
@@ -135,7 +141,7 @@
     let es = null;
     let opened = false;
     const open = () => {
-      es = new EventSource('/api/live?sid=' + encodeURIComponent(sseSid));
+      es = new EventSource(CHAT_SERVER + '/api/live?sid=' + encodeURIComponent(sseSid));
       es.addEventListener('open', () => {
         opened = true;
         shim.readyState = 1;
@@ -155,7 +161,7 @@
     };
     open();
     shim.send = (str) => {
-      fetch('/api/say?sid=' + encodeURIComponent(sseSid), {
+      fetch(CHAT_SERVER + '/api/say?sid=' + encodeURIComponent(sseSid), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: str,
